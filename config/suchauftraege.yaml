@@ -25,6 +25,10 @@ laender:
 # Automatischer Tageslauf (6:00 Uhr Wiener Zeit) startet ab diesem Datum.
 start_datum: "2026-12-04"
 
+# E-Mail-Versand vorerst aus. Die Excel-Datei liegt im Ordner "berichte" auf GitHub.
+# Zum Einschalten auf true setzen.
+email_versand: false
+
 empfaenger: office@automobile-selection.com
 absender: autosuche@automobile-selection.com
 absender_name: Autosuche AS Automobile Selection

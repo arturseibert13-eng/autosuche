@@ -11,7 +11,7 @@ Tägliche Suche nach Porsche 911, Macan und Cayenne auf den offiziellen Porsche-
 
 1. Jeden Tag um **6:00 Uhr Wiener Zeit** startet GitHub die Suche automatisch (ab 04.12.2026).
 2. Die Nettopreise werden berechnet, jedes Fahrzeug bekommt eine Markierung: 🟢 sicher, 🟡 prüfen, 🔴 offen.
-3. Die Excel-Datei geht per E-Mail an office@automobile-selection.com und liegt zusätzlich 30 Tage als Download in GitHub unter **Actions**.
+3. Die Excel-Datei wird im Ordner **`berichte/`** abgelegt (E-Mail-Versand vorerst aus, einschaltbar in `config/suchauftraege.yaml`).
 4. Die Tagesdaten werden unter `daten/` gespeichert, damit neue Fahrzeuge und Preissenkungen erkannt werden.
 
 ## Von Hand starten

@@ -139,7 +139,9 @@ def main(argv=None) -> int:
         (ziel / "fahrzeuge.json").write_text(
             json.dumps([f.als_dict() for f in fahrzeuge], ensure_ascii=False, indent=1), encoding="utf-8")
 
-    if not args.ohne_mail:
+    if not auftrag.get("email_versand", False):
+        print("E-Mail-Versand ist ausgeschaltet (config/suchauftraege.yaml).")
+    elif not args.ohne_mail:
         betreff = ("PROBELAUF – " if args.beispiel else "") + f"Autosuche Porsche {heute:%d.%m.%Y}"
         html_text = zusammenfassung_html(uebersicht, fahrzeuge, probleme, f"{heute:%d.%m.%Y}", args.beispiel)
         sende(betreff, html_text, excel, auftrag)

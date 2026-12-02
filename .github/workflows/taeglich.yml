@@ -49,13 +49,17 @@ jobs:
             python -m autosuche.main
           fi
 
-      - name: Tagesdaten speichern
+      - name: Excel und Tagesdaten speichern
         run: |
-          if [ -d daten ] && [ -n "$(git status --porcelain daten)" ]; then
+          if ls ausgabe/*.xlsx >/dev/null 2>&1; then
+            mkdir -p berichte
+            cp ausgabe/*.xlsx berichte/
+          fi
+          if [ -n "$(git status --porcelain daten berichte 2>/dev/null)" ]; then
             git config user.name "autosuche-bot"
             git config user.email "autosuche-bot@users.noreply.github.com"
-            git add daten
-            git commit -m "Tagesdaten $(date +%Y-%m-%d)"
+            git add -A daten berichte 2>/dev/null || git add -A berichte
+            git commit -m "Bericht $(date +%Y-%m-%d)"
             git push
           fi
 
