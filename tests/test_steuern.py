@@ -28,15 +28,23 @@ def test_nova_satz_2026():
     assert nova_satz(900, 2026, NOVA) == 80       # Höchstsatz
 
 
+def test_nova_echter_fall_porsche_finder_at():
+    # Echtes Inserat Porsche Finder AT (02.12.2026), 911 GT3 Touring, CO2 312 g/km:
+    # Netto 179.083,69 + 31.443,38 = 210.527,07; MwSt 42.105,41; NoVA 44 % 92.631,91; Zuschlag 12.210,00
+    erg = nova_herausrechnen(357_474.39, 312, 2026, NOVA, 20)
+    assert erg.satz_prozent == 44
+    assert abs(erg.netto - 210_527.07) < 0.02
+    assert abs(erg.nova - (92_631.91 + 12_210.00)) < 0.02
+
+
 def test_nova_rueckrechnung_ist_konsistent():
-    # Vorwärts rechnen: Netto 100.000, CO2 241 g/km, 2026 -> Satz 30 %, Malus (241-155)*80 = 6.880
+    # Netto 100.000, CO2 241 g/km, 2026 -> Satz 30 %, Malus (241-155)*80 = 6.880; MwSt nur auf Netto
     netto = 100_000
     nova = netto * 0.30 + 6_880 - 350
-    brutto = (netto + nova) * 1.2
+    brutto = netto * 1.2 + nova
     erg = nova_herausrechnen(brutto, 241, 2026, NOVA, 20)
     assert abs(erg.netto - netto) < 0.01
     assert abs(erg.nova - nova) < 0.01
-    assert erg.satz_prozent == 30
 
 
 def test_nova_null_bei_niedrigem_co2():
@@ -46,10 +54,9 @@ def test_nova_null_bei_niedrigem_co2():
 
 
 def test_nova_gebraucht_achtel():
-    # 1 volles Jahr: Malus und Abzugsposten * 7/8
     netto = 100_000
     nova = netto * 0.30 + 6_880 * 7 / 8 - 350 * 7 / 8
-    brutto = (netto + nova) * 1.2
+    brutto = netto * 1.2 + nova
     erg = nova_herausrechnen(brutto, 241, 2026, NOVA, 20, volle_jahre_seit_ez=1)
     assert abs(erg.netto - netto) < 0.01
 

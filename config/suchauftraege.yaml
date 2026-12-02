@@ -15,12 +15,9 @@ max_km: 30000
 # Anzahl Plätze je Top-Liste
 top_anzahl: 20
 
-# Prototyp: zuerst diese Länder. Später um die übrigen aus CLAUDE.md erweitern.
-laender:
-  - DE
-  - AT
-  - SE
-  - FI
+# Alle Länder aus CLAUDE.md. SE, FI und DK sind nicht im Porsche Finder und
+# erscheinen im Protokoll als "Quelle noch offen".
+laender: [DE, AT, NL, BE, LU, FR, IT, ES, PT, DK, SE, FI, EE, LV, LT, PL, CZ, SK, HU, SI, HR, RO, BG]
 
 # Automatischer Tageslauf (6:00 Uhr Wiener Zeit) startet ab diesem Datum.
 start_datum: "2026-12-04"

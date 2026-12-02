@@ -53,6 +53,8 @@ Die Suchaufträge (Marke, Modelle, Alters- und km-Grenzen) stehen in `config/suc
 
 Für Porsche sind **Schweden und Finnland** besonders interessant. Sie dürfen bei Fehlern nie stillschweigend wegfallen.
 
+**Stand 02.12.2026:** Schweden, Finnland und Dänemark sind **nicht im Porsche Finder**. Die offizielle Quelle dort ist noch zu klären (gehört sie zur Porsche AG?). Bis dahin erscheinen sie im Protokoll als „Quelle noch offen“.
+
 **Nicht prüfen (ausdrückliche Vorgabe von Artur):**
 Schweiz, Großbritannien, Irland, Türkei, Moldawien, Norwegen, Nordmazedonien, Bosnien und Herzegowina, Serbien, Albanien, Griechenland, Zypern, Malta.
 
@@ -77,7 +79,7 @@ Sondersteuern werden **nicht geschätzt**. Sie werden mit der offiziellen Berech
 
 | Land | Steuer | Offizielle Quelle / Rechner | Benötigte Daten |
 |---|---|---|---|
-| AT | **NoVA** (MwSt. wird auch auf die NoVA erhoben) | NoVA-Rechner des BMF (verlinkt auf bmf.gv.at → NoVA-Steuersatz; gesetzlich vorgesehener Rechner laut NoVA-Selbstberechnungsverordnung 2026) | CO₂ WLTP, Erstzulassung, Fahrzeugwert, Antriebsart |
+| AT | **NoVA** (MwSt. wird **nicht** auf die NoVA erhoben; bestätigt durch die Preisaufschlüsselung im Porsche Finder AT, die Netto, MwSt., NoVA und NoVA-Zuschlag einzeln ausweist) | NoVA-Rechner des BMF (verlinkt auf bmf.gv.at → NoVA-Steuersatz; gesetzlich vorgesehener Rechner laut NoVA-Selbstberechnungsverordnung 2026) | CO₂ WLTP, Erstzulassung, Fahrzeugwert, Antriebsart |
 | NL | **BPM** bzw. Rest-BPM (keine MwSt. darauf) | Belastingdienst: BPM-Tarife und Rückerstattung bei Export („teruggaaf bpm bij export“); Fahrzeugdaten über RDW Open Data per **Kennzeichen (kenteken)** | Kennzeichen, CO₂, Erstzulassung, Kraftstoff, km bzw. Abschreibung |
 | FI | **Autovero** (keine MwSt. darauf) | Vero.fi: Autovero-Rechner (autoverolaskuri) und Regeln zur Rückerstattung bei Export (vientipalautus) | Preis, CO₂, Erstzulassung, Ausstattung, Fahrzeugdaten |
 | DK | **Registreringsafgift** | Motorstyrelsen / Skattestyrelsen: Rückerstattung bei Export (eksportgodtgørelse), d. h. die Steuer, die bei Import desselben Fahrzeugs fällig wäre, abzüglich 15 %, mindestens 8.500 DKK | Fahrzeugwert, Erstzulassung, Zustand, Ausstattung |
@@ -148,7 +150,7 @@ Zusätzlich je Blatt kenntlich machen: **neu seit gestern** und **Preis gesenkt*
 ## 7. Technik
 
 - **Sprache:** Python 3.12. Je Marke ein Modul (zuerst `suche/porsche.py`) mit einheitlicher Schnittstelle. Steuerlogik getrennt in `steuern/`, je Land eine Datei.
-- **Datenquelle:** bevorzugt die öffentlichen JSON-Schnittstellen, die der Porsche Finder selbst im Browser verwendet. Nur wenn es keine gibt: Playwright (Headless-Browser).
+- **Datenquelle:** die Suchseiten des Porsche Finders (`/<land>/<sprache>/search/<modell>?model=…&condition=…&page=…`), die die Fahrzeugdaten strukturiert im HTML mitliefern. Laut robots.txt sind `/api` sowie Filter wie Preis, km, Erstzulassung und Sortierung (`order`) gesperrt. Deshalb werden nur `model`, `condition` und `page` verwendet und Alter und km selbst gefiltert.
 - **Zeitplan:** GitHub Actions, täglich um **6:00 Uhr Wiener Zeit** (Sommer-/Winterzeit beachten, GitHub rechnet in UTC), zusätzlich manuell startbar. Der tägliche Lauf ist ein reines Python-Programm und braucht kein Claude.
 - **Daten:** Tagesergebnisse als JSON unter `daten/JJJJ-MM-TT/` im Repository, damit Verlauf und Preisänderungen nachvollziehbar sind.
 - **Tests:** Steuerberechnung mit Unit-Tests absichern (je Land mindestens ein Fall, der mit dem offiziellen Rechner nachgeprüft wurde). Ein falscher Nettopreis ist schlimmer als ein fehlender.

@@ -43,6 +43,8 @@ class Fahrzeug:
     waehrung: str = "EUR"
     mwst_status: str = "ausweisbar"  # ausweisbar | differenz | unbekannt
     sondersteuer_im_inserat: Optional[float] = None  # in Inserats-Währung, falls genannt
+    netto_im_inserat: Optional[float] = None         # Nettopreis laut Preisaufschlüsselung, falls genannt
+    preis_hinweis: str = ""                          # z. B. "inkl. MwSt. (ausweisbar)"
 
     # Ergebnis der Netto-Rechnung
     kurs: Optional[float] = None

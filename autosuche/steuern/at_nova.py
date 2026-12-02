@@ -1,8 +1,10 @@
 """Österreich – NoVA (Normverbrauchsabgabe) für PKW.
 
 Offizieller Rechner: BMF NoVA-Rechner (siehe config/steuern.yaml).
-Die MwSt. wird auch auf die NoVA erhoben:
-    Brutto = (Netto + NoVA) * (1 + MwSt)
+Die MwSt. wird NICHT auf die NoVA erhoben (seit 2016 nicht mehr Teil der
+MwSt.-Bemessungsgrundlage). Bestätigt durch die Preisaufschlüsselung im
+Porsche Finder AT (Netto + 20 % MwSt. auf Netto + NoVA + NoVA-Zuschlag):
+    Brutto = Netto * (1 + MwSt) + NoVA
     NoVA   = Netto * Satz + Malus - Abzugsposten   (nie negativ)
 """
 from __future__ import annotations
@@ -42,17 +44,17 @@ def nova_herausrechnen(
     volle_jahre_seit_ez: int = 0,
     elektro: bool = False,
 ) -> NovaErgebnis:
-    netto_inkl_nova = brutto / (1 + mwst_prozent / 100)
+    m = mwst_prozent / 100
     if elektro:
-        return NovaErgebnis(netto_inkl_nova, 0.0, 0, 0.0, 0.0)
+        return NovaErgebnis(round(brutto / (1 + m), 2), 0.0, 0, 0.0, 0.0)
 
-    s = nova_satz(co2, jahr, regeln)
+    s = nova_satz(co2, jahr, regeln) / 100
     f = achtel_faktor(volle_jahre_seit_ez)
     malus = max(0, co2 - regeln["malus_grenze_g"]) * regeln["malus_je_g_eur"] * f
     abzug = regeln["abzugsposten_eur"] * f
 
-    netto = (netto_inkl_nova - malus + abzug) / (1 + s / 100)
-    nova = netto * s / 100 + malus - abzug
+    netto = (brutto - malus + abzug) / (1 + m + s)
+    nova = netto * s + malus - abzug
     if nova <= 0:
-        return NovaErgebnis(netto_inkl_nova, 0.0, s, malus, abzug)
-    return NovaErgebnis(round(netto, 2), round(nova, 2), s, round(malus, 2), round(abzug, 2))
+        return NovaErgebnis(round(brutto / (1 + m), 2), 0.0, round(s * 100), round(malus, 2), round(abzug, 2))
+    return NovaErgebnis(round(netto, 2), round(nova, 2), round(s * 100), round(malus, 2), round(abzug, 2))

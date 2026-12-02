@@ -21,8 +21,8 @@ Mit dem Häkchen „Probelauf mit erfundenen Beispieldaten“ wird nur getestet,
 
 ## Stand
 
-- [x] Steuerberechnung DE, AT (NoVA), SE, FI (Autovero laut Inserat) mit Tests
+- [x] Steuerberechnung: DE, AT (NoVA, mit echtem Fall geprüft), NL (BPM offen), übrige Länder MwSt. + Hinweis „prüfen“
 - [x] Excel-Bericht und E-Mail-Versand über Brevo
 - [x] Zeitplan 6:00 Uhr
-- [ ] Porsche Finder anbinden (Schritt 2)
+- [x] Porsche Finder angebunden (18 Länder; SE, FI, DK nicht im Finder)
 - [ ] weitere Länder und Sondersteuern (NL, DK, SI, …)
