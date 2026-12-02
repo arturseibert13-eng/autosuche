@@ -131,6 +131,9 @@ Ablage: Ordner `berichte/` im Repository. E-Mail-Versand vorerst aus (einschaltb
 - Einstellungen ohne Programmierung: `config/suchauftraege.yaml` (Modelle, Länder, Alter, km,
   Top-Anzahl 25), `config/steuern.yaml` (Sätze, Regeln, Quellen).
 - Zeitplan: GitHub Actions täglich **6:00 Uhr Wiener Zeit** ab 04.12.2026, zusätzlich manuell startbar.
+  Ausgeführt auf Arturs Windows-PC (selbst gehosteter Runner), weil der Porsche Finder Abfragen aus
+  GitHub-Rechenzentren ablehnt (HTTP 429). Der PC wacht per Windows-Aufgabe um 5:55 auf; ein
+  verspäteter Lauf am selben Tag ist erlaubt, aber nur ein Bericht pro Tag.
   Der tägliche Lauf ist ein reines Python-Programm und braucht kein Claude.
 - Tagesdaten als JSON unter `daten/JJJJ-MM-TT/` (für „neu“ und „Preis gesenkt“).
 - Steuerberechnung mit Unit-Tests absichern, je Land mindestens ein echter Fall.

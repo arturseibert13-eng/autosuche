@@ -73,8 +73,12 @@ def main(argv=None) -> int:
         if heute < start:
             print(f"Zeitplan startet erst am {start}.")
             return 0
-        if jetzt.hour != 6:
-            print(f"Jetzt ist {jetzt:%H:%M} Wiener Zeit, Lauf nur um 6 Uhr.")
+        if jetzt.hour < 6:
+            print(f"Jetzt ist {jetzt:%H:%M} Wiener Zeit, Lauf erst ab 6 Uhr.")
+            return 0
+        # Nur einmal pro Tag (der PC kann aus dem Ruhezustand später aufwachen).
+        if (WURZEL / "berichte" / f"Autosuche_Porsche_{heute.isoformat()}.xlsx").exists():
+            print("Heute wurde bereits ein Bericht erstellt.")
             return 0
 
     protokoll: list[tuple[str, str]] = [("Lauf", f"{jetzt:%d.%m.%Y %H:%M} Wiener Zeit"
