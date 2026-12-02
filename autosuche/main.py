@@ -22,7 +22,7 @@ from .bericht.excel import erstelle_excel
 from .fahrzeug import Fahrzeug, passt_zum_suchauftrag
 from .steuern.netto import berechne_netto
 from .steuern.waehrung import lade_ezb_kurse
-from .suche import porsche
+from .suche import porsche, autotalli_fi
 
 WURZEL = Path(__file__).resolve().parent.parent
 WIEN = ZoneInfo("Europe/Vienna")
@@ -100,6 +100,16 @@ def main(argv=None) -> int:
     else:
         roh = []
         for land in auftrag["laender"]:
+            if land == "FI":
+                try:
+                    treffer, hinweise = autotalli_fi.suche(auftrag)
+                    roh.extend(treffer)
+                    protokoll.append(("Finnland (Porsche Center über Autotalli)", f"{len(treffer)} Fahrzeuge"))
+                    protokoll.extend(("Hinweis FI", h) for h in hinweise)
+                except Exception as e:  # noqa: BLE001
+                    probleme.append(f"Finnland: {e}")
+                    protokoll.append(("Finnland", f"FEHLER: {e}"))
+                continue
             try:
                 treffer = porsche.suche(land, auftrag)
                 roh.extend(treffer)

@@ -1,4 +1,4 @@
-"""Excel-Bericht: Top 20 je Kategorie und Modell, europaweit nach Netto-EUR sortiert."""
+"""Excel-Bericht: Top-Liste (Anzahl laut config, derzeit 25) je Kategorie und Modell, europaweit nach Netto-EUR sortiert."""
 from __future__ import annotations
 
 from pathlib import Path

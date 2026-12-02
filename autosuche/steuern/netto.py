@@ -27,6 +27,8 @@ def _ist_elektro(f: Fahrzeug) -> bool:
 
 def berechne_netto(f: Fahrzeug, steuern: dict, kurse: dict[str, float], heute: date) -> Fahrzeug:
     f.grund = []
+    if "unklar" in (f.verfuegbarkeit or ""):
+        f.grund.append("Verfügbarkeit prüfen (sofort lieferbar oder nur bestellbar)")
     f.netto_eur = None
     f.sondersteuer_eur = None
     land = steuern["laender"].get(f.land)

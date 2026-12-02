@@ -25,4 +25,6 @@ Mit dem Häkchen „Probelauf mit erfundenen Beispieldaten“ wird nur getestet,
 - [x] Excel-Bericht und E-Mail-Versand über Brevo
 - [x] Zeitplan 6:00 Uhr
 - [x] Porsche Finder angebunden (18 Länder; SE, FI, DK nicht im Finder)
-- [ ] weitere Länder und Sondersteuern (NL, DK, SI, …)
+- [x] Finnland: Porsche Center über Autotalli (Autovero exakt)
+- [x] Ergebnis: Top 25 aus ganz Europa je Kategorie und Modell
+- [ ] Schweden, Dänemark, weitere Sondersteuern

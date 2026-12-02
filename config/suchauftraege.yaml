@@ -13,7 +13,7 @@ max_alter_monate: 12
 max_km: 30000
 
 # Anzahl Plätze je Top-Liste
-top_anzahl: 20
+top_anzahl: 25
 
 # Alle Länder aus CLAUDE.md. SE, FI und DK sind nicht im Porsche Finder und
 # erscheinen im Protokoll als "Quelle noch offen".
