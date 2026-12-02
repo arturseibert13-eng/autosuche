@@ -1,0 +1,73 @@
+name: Autosuche täglich
+
+on:
+  schedule:
+    # 6:00 Uhr Wiener Zeit: im Winter 05:00 UTC, im Sommer 04:00 UTC.
+    # Beide Zeiten sind eingetragen; das Programm läuft nur, wenn es in Wien 6 Uhr ist.
+    - cron: "0 4 * * *"
+    - cron: "0 5 * * *"
+  workflow_dispatch:
+    inputs:
+      beispiel:
+        description: "Probelauf mit erfundenen Beispieldaten"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: autosuche
+  cancel-in-progress: false
+
+jobs:
+  suche:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pakete installieren
+        run: pip install -r requirements.txt
+
+      - name: Steuerberechnung testen
+        run: python -m pytest -q
+
+      - name: Suche ausführen
+        env:
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python -m autosuche.main --zeitplan
+          elif [ "${{ inputs.beispiel }}" = "true" ]; then
+            python -m autosuche.main --beispiel
+          else
+            python -m autosuche.main
+          fi
+
+      - name: Excel und Tagesdaten speichern
+        run: |
+          if ls ausgabe/*.xlsx >/dev/null 2>&1; then
+            mkdir -p berichte
+            cp ausgabe/*.xlsx berichte/
+          fi
+          if [ -n "$(git status --porcelain daten berichte 2>/dev/null)" ]; then
+            git config user.name "autosuche-bot"
+            git config user.email "autosuche-bot@users.noreply.github.com"
+            git add -A daten berichte 2>/dev/null || git add -A berichte
+            git commit -m "Bericht $(date +%Y-%m-%d)"
+            git push
+          fi
+
+      - name: Excel als Download aufbewahren
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autosuche-excel
+          path: ausgabe/*.xlsx
+          if-no-files-found: ignore
+          retention-days: 30
