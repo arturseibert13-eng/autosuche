@@ -48,7 +48,7 @@ LINK_RE = re.compile(r'(/uusi-auto/\d+/porsche/[a-z0-9\-]+/[a-z0-9\-]*)')
 def _feld(html: str, name: str) -> str | None:
     m = re.search(r'"' + name + r'":"([^"]*)"', html)          # Text
     if m:
-        return m.group(1)
+        return re.sub(r"\\+u([0-9A-Fa-f]{4})", lambda u: chr(int(u.group(1), 16)), m.group(1))
     m = re.search(r'"' + name + r'":([^",}\]]*)', html)        # Zahl
     return m.group(1) if m else None
 
