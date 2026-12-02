@@ -27,6 +27,8 @@ def _ist_elektro(f: Fahrzeug) -> bool:
 
 def berechne_netto(f: Fahrzeug, steuern: dict, kurse: dict[str, float], heute: date) -> Fahrzeug:
     f.grund = []
+    if "unklar" in (f.verfuegbarkeit or ""):
+        f.grund.append("Verfügbarkeit prüfen (sofort lieferbar oder nur bestellbar)")
     f.netto_eur = None
     f.sondersteuer_eur = None
     land = steuern["laender"].get(f.land)
@@ -59,9 +61,34 @@ def berechne_netto(f: Fahrzeug, steuern: dict, kurse: dict[str, float], heute: d
     if f.waehrung != "EUR":
         weg.append(f"Kurs {kurs} → {brutto_eur:,.0f} EUR")
 
+    # --- Nettopreis direkt aus der Preisaufschlüsselung des Händlers ---
+    if f.netto_im_inserat is not None:
+        f.netto_eur = round(f.netto_im_inserat / kurs, 2)
+        if f.sondersteuer_im_inserat is not None:
+            f.sondersteuer_eur = round(f.sondersteuer_im_inserat / kurs, 2)
+            f.sondersteuer_art = f"{art.upper()} laut Inserat"
+        f.rechenweg = "; ".join(weg + ["Netto laut Preisaufschlüsselung im Inserat"])
+        if f.kategorie == GEBRAUCHT and f.sondersteuer_eur:
+            f.grund.append("Gebraucht: Erstattung der Sondersteuer bei Export kann abweichen")
+        f.markierung = PRUEFEN if f.grund else SICHER
+        return f
+
     # --- Sondersteuer je Land ---
     if art == "keine":
         netto = brutto_eur / teiler
+
+    elif art == "ungeprueft":
+        netto = brutto_eur / teiler
+        f.grund.append(f"Zulassungssteuer {land.get('name', f.land)} noch nicht geprüft")
+
+    elif art == "bpm":
+        if f.sondersteuer_im_inserat is not None:
+            bpm_eur = f.sondersteuer_im_inserat / kurs
+            netto = (brutto_eur - bpm_eur) / teiler
+            f.sondersteuer_eur = round(bpm_eur, 2)
+            f.sondersteuer_art = "BPM laut Inserat"
+        else:
+            return _offen(f, "BPM im Preis enthalten, Betrag nicht genannt")
 
     elif art == "nova":
         if _ist_elektro(f):
@@ -80,7 +107,8 @@ def berechne_netto(f: Fahrzeug, steuern: dict, kurse: dict[str, float], heute: d
             netto = erg.netto
             f.sondersteuer_eur = erg.nova
             f.sondersteuer_art = f"NoVA {erg.satz_prozent} %"
-            weg.append(f"NoVA {erg.satz_prozent} % (CO₂ {f.co2_wltp} g/km, Jahr {jahr}) = {erg.nova:,.0f} EUR")
+            weg.append(f"NoVA {erg.satz_prozent} % (CO₂ {f.co2_wltp} g/km, Jahr {jahr}) = {erg.nova:,.0f} EUR, "
+                       "MwSt. nur auf Netto")
             if f.kategorie == GEBRAUCHT:
                 f.grund.append("Gebraucht: NoVA-Erstattung bei Export kann abweichen")
 

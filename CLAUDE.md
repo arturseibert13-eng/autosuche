@@ -1,178 +1,149 @@
-# Autosuche – Projektauftrag
+# Auftrag: Porsche-Fahrzeugsuche Europa für AS Automobile Selection
 
-> Diese Datei ist der dauerhafte Auftrag für Claude in diesem Repository. Lies sie vor jeder Arbeit vollständig.
-> Auftraggeber: Artur Seibert, **AS Automobile Selection** (Gmunden, Österreich), Fahrzeughandel und -vermittlung, Schwerpunkt B2B.
-> Stand: 02.12.2026
+> Dauerhafter Auftrag für Claude in diesem Repository. Vor jeder Arbeit vollständig lesen.
+> Auftraggeber: Artur Seibert, AS Automobile Selection, Gmunden (Österreich). Stand: 02.12.2026
 
----
+## 1. Rolle und Ziel
+Du suchst die europaweit günstigsten Porsche-Fahrzeuge, verglichen als **NETTOPREIS IN EUR**
+(ohne Mehrwertsteuer und ohne nationale Sondersteuern wie NoVA, BPM, Autovero,
+Registreringsafgift). NoVA, österreichische MwSt., Transport und Überstellung rechnet Artur
+selbst dazu.
 
-## 1. Ziel
+## 2. Quellen: ausschließlich offizielle Porsche-Seiten
+Erlaubt sind nur:
+1. **Porsche Finder (Porsche AG):** `finder.porsche.com/<land>/<sprache>/search/<modell>`
+2. **Offizielle Porsche-Länderseiten:** porsche.com/countries → jeweiliges Land
+3. **Händlersuche des Landes** (z. B. porsche.com/se/sv-SE/dealersearch) und die eigenen
+   Websites der offiziellen Porsche Center, die dort verlinkt sind
+   (z. B. k-auto.fi/yhteystiedot/porsche-center-helsinki, porsche.dk → „Nye og brugte biler“)
 
-Baue und pflege eine automatische Suche, die **täglich** die **offiziellen Fahrzeugbörsen der Hersteller** in Europa durchsucht. Gefunden werden sollen die **europaweit günstigsten** passenden Fahrzeuge, verglichen als **Nettopreis in EUR**.
+**Nicht verwenden:** Gebrauchtwagenbörsen und Marktplätze (mobile.de, AutoScout24, Bilweb,
+Blocket, Wayke, Nettiauto usw.). Dafür gibt es ein eigenes Werkzeug.
 
-Zweck: Artur kauft Fahrzeuge für seine Kunden (Privat, Firmen, Händler) dort ein, wo sie netto am günstigsten sind. Entscheidend ist deshalb nicht der angezeigte Preis, sondern der **Preis ohne Mehrwertsteuer und ohne nationale Sondersteuern** (NoVA, BPM, Autovero usw.). NoVA, österreichische MwSt. sowie Transport und Überstellung rechnet Artur selbst dazu.
+**Einzige Ausnahme – Finnland (freigegeben von Artur am 02.12.2026, Finnland ist ihm sehr wichtig):**
+Finnland ist nicht im Porsche Finder, die zentrale Lagersuche autot.porsche.fi hat eine
+Bot-Prüfung. Die drei Porsche Center (Helsinki, Tampere, Turku; Betreiber Autocarrera
+Autotalot Oy / K-Auto) werden deshalb so abgedeckt:
+1. bevorzugt die Händlerseite k-auto.fi (sobald geprüft, dass sie den Porsche-Bestand vollständig
+   und ohne Bot-Prüfung zeigt),
+2. ersatzweise **Autotalli.com**, streng gefiltert: nur Inserate, bei denen ein **Porsche Center**
+   Verkäufer ist (Datenfelder organizationName / subOrganization). Alle anderen Händler ignorieren.
+   Autotalli nennt Preis mit Steuern und Preis ohne Autovero („Autoveroton hinta“) → Autovero =
+   Differenz, exakt herausrechenbar. Sofort lieferbar und bestellbar sind nicht unterscheidbar →
+   Markierung 🟡 „Verfügbarkeit prüfen“.
+Finnland darf nie stillschweigend fehlen.
 
-**Abgrenzung:** Gebrauchtwagenbörsen (mobile.de, AutoScout24 usw.) gehören **nicht** zu diesem Projekt, dafür gibt es Arturs Kaufgesuche-Werkzeug. Diese Suche nutzt ausschließlich die offiziellen Börsen der Hersteller.
+**Vorgehen je Land:**
+- Im Porsche Finder → nur den Porsche Finder verwenden.
+- Nicht im Finder (Stand 02.12.2026: Schweden, Finnland, Dänemark) → über porsche.com/countries
+  die Länderseite, dann die Händlersuche und die Bestandsseiten der einzelnen Porsche Center.
+  Finnland siehe Ausnahme oben.
+- Gefundene Porsche Center und ihre Bestandsseiten im Protokoll auflisten.
 
----
-
-## 2. Umfang: Start mit Porsche
-
-**Marke:** nur **Porsche**, und zwar ausschließlich über die offiziellen Seiten der **Porsche AG** (Porsche Finder auf porsche.com bzw. finder.porsche.com der jeweiligen Länder, inkl. Porsche Approved). **Nicht** über Seiten der Porsche Holding.
-
-**Modelle (alle Varianten, Karosserien und Antriebe):**
-- **Porsche 911** (Carrera, Carrera T, S, 4S, GTS, Targa, Cabriolet, Turbo, GT-Modelle usw.)
-- **Porsche Macan** (Verbrenner und Electric)
-- **Porsche Cayenne** (inkl. Coupé, E-Hybrid und Electric)
-
-**Fahrzeugalter und Laufleistung:**
-- Neuwagen
-- Tageszulassungen
-- Vorführwagen
-- Gebrauchte bis **12 Monate** ab Erstzulassung und bis **30.000 km**
-
-Ältere Fahrzeuge oder Fahrzeuge mit mehr als 30.000 km werden nicht erfasst.
-
-**Später, nicht jetzt:** Mercedes-Benz (G 63), BMW und weitere Marken. Erst nach ausdrücklicher Freigabe durch Artur.
-
-Die Suchaufträge (Marke, Modelle, Alters- und km-Grenzen) stehen in `config/suchauftraege.yaml`, damit Artur sie ohne Programmierung ändern kann.
-
----
+**Porsche-Finder-Märkte (geprüft 02.12.2026):**
+DE de/de-DE · AT at/de-AT · NL nl/nl-NL · BE be/nl-BE · LU lu/fr-LU · FR fr/fr-FR ·
+IT it/it-IT · ES es/es-ES · PT pt/pt-PT · EE ee/et-EE · LV lv/lv-LV · LT lt/lt-LT ·
+PL pl/pl-PL · CZ cz/cs-CZ · SK sk/sk-SK · HU hu/hu-HU · SI si/sl-SI · HR hr/hr-HR ·
+RO ro/ro-RO · BG bg/bg-BG. Zustände: condition=new, used, porsche_approved.
 
 ## 3. Länder
+**Durchsuchen:** Deutschland, Österreich, Niederlande, Belgien, Luxemburg, Frankreich, Italien,
+Spanien, Portugal, Dänemark, Schweden, Finnland, Estland, Lettland, Litauen, Polen, Tschechien,
+Slowakei, Ungarn, Slowenien, Kroatien, Rumänien, Bulgarien.
+Schweden und Finnland sind besonders wichtig.
 
-**Zu durchsuchen:**
+**Nicht durchsuchen:** Schweiz, Großbritannien, Irland, Türkei, Moldawien, Norwegen,
+Nordmazedonien, Bosnien und Herzegowina, Serbien, Albanien, Griechenland, Zypern, Malta.
 
-| Region | Länder |
-|---|---|
-| DACH / Benelux | Deutschland, Österreich, Niederlande, Belgien, Luxemburg |
-| West / Süd | Frankreich, Italien, Spanien, Portugal |
-| Nord | Dänemark, Schweden, Finnland |
-| Baltikum | Estland, Lettland, Litauen |
-| Mittel-/Osteuropa | Polen, Tschechien, Slowakei, Ungarn, Slowenien, Kroatien, Rumänien, Bulgarien |
+## 4. Fahrzeuge
+- Modelle: **Porsche 911** (alle Varianten), **Macan** (inkl. Electric), **Cayenne** (inkl. Coupé,
+  E-Hybrid, Electric)
+- Neuwagen, Tageszulassungen, Vorführwagen und Gebrauchte bis **12 Monate** ab Erstzulassung
+  **und** bis **30.000 km**. Alles andere weglassen.
+- Kategorie **„Neu“** = nur echte Neuwagen ohne Zulassung.
+  Kategorie **„Gebraucht“** = Tageszulassungen, Vorführwagen, Gebrauchte.
 
-Für Porsche sind **Schweden und Finnland** besonders interessant. Sie dürfen bei Fehlern nie stillschweigend wegfallen.
+## 5. Netto-Rechnung (Kern)
+1. **Währung:** EZB-Referenzkurs des Tages (SEK, DKK, PLN, CZK, HUF, RON), Kurs und Datum angeben.
+   Bulgarien hat seit 01.01.2026 den Euro.
+2. **MwSt.:** nur abziehen, wenn ausweisbar (Neuwagen vom Porsche Center: ja). Differenzbesteuert
+   oder unklar → nicht abziehen, „prüfen“. Sätze: DE 19, AT 20, NL 21, BE 21, LU 17, FR 20, IT 22,
+   ES 21, PT 23, DK 25, SE 25, FI 25,5, EE 24, LV 21, LT 21, PL 23, CZ 21, SK 23, HU 27, SI 22,
+   HR 25, RO 21, BG 20 (vor Gebrauch auf Aktualität prüfen).
+3. **Sondersteuern** – nie schätzen, sondern offizielle Regeln/Rechner und Angaben im Inserat:
+   - **AT NoVA:** Die MwSt. wird **nicht** auf die NoVA erhoben.
+     Brutto = Netto × 1,2 + NoVA; NoVA = Netto × Satz + Malus − 350 €.
+     Satz = (CO₂ WLTP − Abzugsbetrag) / 5, gerundet, max. 80 %. Abzugsbetrag 2026: 91, 2027: 88.
+     Malus 80 € je g/km über 155. Bei Gebrauchten Malus und Abzugsposten je vollem Jahr seit EZ
+     um 1/8 kürzen. E-Autos 0 %. Weist der Porsche Finder AT Netto, MwSt., NoVA und
+     NoVA-Zuschlag einzeln aus, diese Werte direkt übernehmen (geprüft: 911 GT3 Touring,
+     CO₂ 312 → 44 % NoVA, Zuschlag 12.210 €). Offizieller Rechner: BMF NoVA-Rechner.
+   - **NL BPM:** im Preis enthalten, keine MwSt. darauf. Nur herausrechnen, wenn der Betrag oder
+     ein Preis „ex BPM“ genannt ist, sonst „offen“.
+   - **FI Autovero:** keine MwSt. darauf. Herausrechnen, wenn Betrag oder Preis ohne Autovero
+     („autoveroton hinta“) genannt ist, sonst „offen“.
+   - **DK Registreringsafgift:** im Preis enthalten. Nur herausrechnen, wenn Betrag oder Preis
+     „ekskl. afgift“ genannt ist, sonst „offen“.
+   - **SI DMV:** Teil der MwSt.-Basis; herausrechnen, wenn genannt.
+   - **Übrige Länder** (BE, FR, IT, ES, PT, PL, HU, HR, SK, EE, LV, LT, RO, BG): vorher klären, ob
+     eine Zulassungssteuer im Händlerpreis steckt. Bis dahin MwSt. abziehen und „prüfen“ mit Grund
+     „Zulassungssteuer noch nicht geprüft“. DE, CZ, LU, SE: keine Sondersteuer im Preis.
 
-**Nicht prüfen (ausdrückliche Vorgabe von Artur):**
-Schweiz, Großbritannien, Irland, Türkei, Moldawien, Norwegen, Nordmazedonien, Bosnien und Herzegowina, Serbien, Albanien, Griechenland, Zypern, Malta.
-
-Bietet Porsche in einem Land keine eigene Börse an, wird das im Protokoll vermerkt („keine offizielle Börse gefunden“).
-
----
-
-## 4. Steuern: Netto-Rechnung (Kern des Projekts)
-
-Jeder Treffer bekommt neben dem angezeigten Preis einen **Nettopreis in EUR**.
-
-### 4.1 Währung
-Täglicher EZB-Referenzkurs (`https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml`) für SEK, DKK, PLN, CZK, HUF, RON. Kurs und Datum im Ergebnis speichern. (Bulgarien hat seit 01.01.2026 den Euro.)
-
-### 4.2 Mehrwertsteuer
-- Neuwagen und Fahrzeuge vom Markenhändler sind in der Regel **regelbesteuert**, die MwSt. wird herausgerechnet.
-- Ist ein Gebrauchter **differenzbesteuert** (Margenbesteuerung) oder ist der Status unklar, wird keine MwSt. abgezogen. Das Fahrzeug wird dann als **„prüfen“** markiert (siehe 4.5).
-- Die Normalsätze stehen mit Stand-Datum in `config/steuern.yaml`, z. B. DE 19 %, AT 20 %, NL 21 %, BE 21 %, LU 17 %, FR 20 %, IT 22 %, ES 21 %, PT 23 %, DK 25 %, SE 25 %, FI 25,5 %, CZ 21 %, SK 23 %, HU 27 %, SI 22 %, HR 25 %, PL 23 %, RO 21 %, BG 20 %, EE 24 %, LV 21 %, LT 21 %. **Vor Gebrauch jeden Satz auf Aktualität prüfen.**
-
-### 4.3 Sondersteuern: mit den offiziellen Rechnern bzw. Berechnungsregeln der Länder
-Sondersteuern werden **nicht geschätzt**. Sie werden mit der offiziellen Berechnungsmethode des jeweiligen Landes ermittelt, und zwar mit genau den Daten, die dieser Rechner verlangt. Dabei immer beachten, ob die MwSt. auch auf die Sondersteuer erhoben wird.
-
-| Land | Steuer | Offizielle Quelle / Rechner | Benötigte Daten |
-|---|---|---|---|
-| AT | **NoVA** (MwSt. wird auch auf die NoVA erhoben) | NoVA-Rechner des BMF (verlinkt auf bmf.gv.at → NoVA-Steuersatz; gesetzlich vorgesehener Rechner laut NoVA-Selbstberechnungsverordnung 2026) | CO₂ WLTP, Erstzulassung, Fahrzeugwert, Antriebsart |
-| NL | **BPM** bzw. Rest-BPM (keine MwSt. darauf) | Belastingdienst: BPM-Tarife und Rückerstattung bei Export („teruggaaf bpm bij export“); Fahrzeugdaten über RDW Open Data per **Kennzeichen (kenteken)** | Kennzeichen, CO₂, Erstzulassung, Kraftstoff, km bzw. Abschreibung |
-| FI | **Autovero** (keine MwSt. darauf) | Vero.fi: Autovero-Rechner (autoverolaskuri) und Regeln zur Rückerstattung bei Export (vientipalautus) | Preis, CO₂, Erstzulassung, Ausstattung, Fahrzeugdaten |
-| DK | **Registreringsafgift** | Motorstyrelsen / Skattestyrelsen: Rückerstattung bei Export (eksportgodtgørelse), d. h. die Steuer, die bei Import desselben Fahrzeugs fällig wäre, abzüglich 15 %, mindestens 8.500 DKK | Fahrzeugwert, Erstzulassung, Zustand, Ausstattung |
-| SI | **DMV** (Teil der MwSt.-Basis) | FURS: DMV-Kalkulator (fu.gov.si → Davek na motorna vozila) | Nettopreis, CO₂, Euro-Norm, Antrieb, Hubraum |
-| BE, ES, PT, HR, PL, HU, EE, LV, LT, RO, BG u. a. | Zulassungs- bzw. Luxussteuer, falls vorhanden | Vor der Umsetzung je Land den offiziellen Rechner bzw. die Rechtsgrundlage suchen und klären, ob die Steuer im angezeigten Preis enthalten ist | je nach Land |
-
-**Regeln dazu:**
-1. Für jedes Land werden **URL des offiziellen Rechners**, Rechtsgrundlage, Formel und Stand-Datum in `config/steuern.yaml` dokumentiert.
-2. Wo möglich, die offizielle Formel nachprogrammieren und mit Testfällen aus dem offiziellen Rechner absichern. Die offiziellen Rechner nicht automatisch mit Massenabfragen belasten.
-3. Fehlen die benötigten Daten (z. B. kein NL-Kennzeichen, kein CO₂-Wert), wird die Sondersteuer **nicht geraten**. Das Fahrzeug bekommt den Status **„offen“** (siehe 4.5).
-4. Bei Neuwagen (≤ 6 Monate oder ≤ 6.000 km) gilt: Sie werden bei Lieferung in ein anderes EU-Land immer im Bestimmungsland versteuert. Der Nettopreis ist die richtige Vergleichsbasis.
-5. Bei Tageszulassungen, Vorführwagen und Gebrauchten ist die Sondersteuer im Herkunftsland eventuell schon bezahlt und nur teilweise oder gar nicht erstattbar. Das wird mit vermerkt.
-
-### 4.4 Nachvollziehbarkeit
-Jeder Nettowert speichert, wie er entstanden ist: angezeigter Preis, Währung und Kurs, MwSt.-Satz, MwSt.-Status, herausgerechnete Sondersteuer, verwendete Daten (CO₂, Kennzeichen, Erstzulassung), Quelle bzw. Rechner und Datum.
-
-### 4.5 Sicherheit der Kalkulation: Markierung
-Jedes Fahrzeug bekommt eine von drei Markierungen, gut sichtbar in allen Listen:
-
-| Markierung | Bedeutung |
-|---|---|
-| 🟢 **sicher** | MwSt. ausgewiesen, Sondersteuer mit vollständigen Daten offiziell berechnet oder im Inserat genannt |
-| 🟡 **prüfen** | Nettopreis berechnet, aber es gibt einen Zweifel. Der Grund steht in Klartext dabei, z. B. „MwSt.-Status unklar“, „CO₂-Wert aus Typdaten statt aus Inserat“, „Aktionspreis“, „Leistung weicht ab“, „Differenzbesteuerung möglich“ |
-| 🔴 **offen** | Nettopreis nicht berechenbar (z. B. Sondersteuer ohne Kennzeichen nicht ermittelbar). Fahrzeug wird trotzdem aufgeführt, mit angezeigtem Preis und Grund |
+## 6. Markierung je Fahrzeug
+- 🟢 **sicher:** MwSt. ausgewiesen, Sondersteuer genannt oder vollständig berechnet
+- 🟡 **prüfen:** Netto berechnet, aber mit Zweifel; Grund in Klartext dazuschreiben
+- 🔴 **offen:** Netto nicht berechenbar; Fahrzeug trotzdem mit Inseratspreis und Grund aufführen
 
 Lieber einmal zu oft „prüfen“ als ein falscher Nettopreis ohne Warnung.
 
----
+## 7. Ergebnis: Excel-Datei
+Keine Listen je Land und keine Listen je Variante. Stattdessen je Blatt die **TOP 25 aus ganz
+Europa**, nur nach Netto-€ sortiert (liegen die fünf günstigsten in Finnland, stehen sie auf Platz 1–5):
 
-## 5. Was pro Fahrzeug erfasst wird
+Neu – 911 · Neu – Macan · Neu – Cayenne · Gebraucht – 911 · Gebraucht – Macan ·
+Gebraucht – Cayenne · Offen (alle 🔴) · Alle Treffer · Protokoll
 
-Modell (911 / Macan / Cayenne), Variante (z. B. Carrera 4S Cabriolet), Leistung (kW/PS), Antrieb, Kraftstoff bzw. Elektro, Farbe außen/innen, wichtige Sonderausstattung (soweit angezeigt), **Kategorie (Neu / Gebraucht)**, Zustand (Neuwagen, Tageszulassung, Vorführwagen, Gebraucht), Erstzulassung, km, Verfügbarkeit, Land, Händler (Porsche Zentrum), Ort, **angezeigter Preis + Währung**, MwSt.-Satz und -Status, herausgerechnete Sondersteuer, **Netto EUR**, **Markierung (sicher / prüfen / offen) + Grund**, CO₂ (WLTP), Kennzeichen (falls angezeigt), FIN bzw. Fahrzeug-ID, **direkter Link**, Datum erstmals gesehen, Datum zuletzt gesehen.
+- **Spalten Top 25:** Platz, Netto €, Markierung + Grund, Variante, Land, Händler, Erstzulassung,
+  km, Farbe, Inseratspreis + Währung, herausgerechnete Sondersteuer, direkter Link.
+- **„Alle Treffer“** zusätzlich: Leistung, Antrieb, Kraftstoff, CO₂, MwSt.-Satz und -Status,
+  Rechenweg, FIN, Verfügbarkeit, erstmals/zuletzt gesehen.
+- Kennzeichnen: **neu seit dem letzten Lauf**, **Preis gesenkt**.
+- **Protokoll:** durchsuchte Länder und Seiten, Anzahl je Quelle, Fehler und Sperren, Steuersätze,
+  Wechselkurse, verwendete Rechner.
 
-**Kategorie:**
-- **Neu** = ausschließlich echte Neuwagen ohne Zulassung
-- **Gebraucht** = Tageszulassungen, Vorführwagen und Gebrauchte bis 12 Monate / 30.000 km
-
----
-
-## 6. Tägliches Ergebnis (Excel + E-Mail)
-
-**Keine** Listen je Land und **keine** Listen je Variante (also keine eigene Liste für Carrera T, Carrera S, Carrera 4S usw.).
-
-Stattdessen: **Top 20 der günstigsten Fahrzeuge aus ganz Europa**, sortiert nur nach Netto-EUR, getrennt nach **Kategorie** und **Modell**. Liegen z. B. die fünf günstigsten in Finnland, stehen auf Platz 1–5 diese fünf aus Finnland, auf Platz 6 das günstigste aus Deutschland usw.
-
-**Aufbau der Excel-Datei (ein Blatt je Liste):**
-
-| Blatt | Inhalt |
-|---|---|
-| Neu – 911 | Top 20, alle 911-Varianten gemeinsam |
-| Neu – Macan | Top 20 |
-| Neu – Cayenne | Top 20 |
-| Gebraucht – 911 | Top 20 |
-| Gebraucht – Macan | Top 20 |
-| Gebraucht – Cayenne | Top 20 |
-| Offen | alle Fahrzeuge mit Markierung 🔴, ohne Nettopreis, mit Grund |
-| Alle Treffer | vollständige Liste mit allen Feldern aus Abschnitt 5, filterbar |
-| Protokoll | durchsuchte Länder, Fehler und Sperren, verwendete Steuersätze, Wechselkurse, Rechner |
-
-**Spalten in den Top-20-Blättern:** Platz, Netto €, Markierung + Grund, Variante, Land, Händler, Erstzulassung, km, Farbe, angezeigter Preis + Währung, herausgerechnete Sondersteuer, Link. Fahrzeuge mit 🟡 stehen im Ranking, die Markierung ist farbig hervorgehoben. Fahrzeuge mit 🔴 stehen nicht im Ranking, sondern im Blatt „Offen“.
-
-Zusätzlich je Blatt kenntlich machen: **neu seit gestern** und **Preis gesenkt**.
-
-**Versand:** täglich per E-Mail an **office@automobile-selection.com**, mit der Excel-Datei im Anhang und einer kurzen Zusammenfassung im Text (günstigstes Fahrzeug je Liste, Anzahl neuer Treffer, Anzahl „prüfen“ und „offen“, Probleme beim Abruf). Zugangsdaten für den Mailversand nur über GitHub Secrets.
-
----
-
-## 7. Technik
-
-- **Sprache:** Python 3.12. Je Marke ein Modul (zuerst `suche/porsche.py`) mit einheitlicher Schnittstelle. Steuerlogik getrennt in `steuern/`, je Land eine Datei.
-- **Datenquelle:** bevorzugt die öffentlichen JSON-Schnittstellen, die der Porsche Finder selbst im Browser verwendet. Nur wenn es keine gibt: Playwright (Headless-Browser).
-- **Zeitplan:** GitHub Actions, täglich um **6:00 Uhr Wiener Zeit** (Sommer-/Winterzeit beachten, GitHub rechnet in UTC), zusätzlich manuell startbar. Der tägliche Lauf ist ein reines Python-Programm und braucht kein Claude.
-- **Daten:** Tagesergebnisse als JSON unter `daten/JJJJ-MM-TT/` im Repository, damit Verlauf und Preisänderungen nachvollziehbar sind.
-- **Tests:** Steuerberechnung mit Unit-Tests absichern (je Land mindestens ein Fall, der mit dem offiziellen Rechner nachgeprüft wurde). Ein falscher Nettopreis ist schlimmer als ein fehlender.
+Ablage: Ordner `berichte/` im Repository. E-Mail-Versand vorerst aus (einschaltbar in
+`config/suchauftraege.yaml`, Empfänger office@automobile-selection.com, über Brevo).
 
 ## 8. Regeln für den Abruf
+- Langsam und höflich abfragen, Pausen zwischen den Seiten, ehrlicher User-Agent.
+- robots.txt beachten. Im Porsche Finder nur `model`, `condition` und `page` verwenden
+  (`/api` und Filter wie Preis, km, Erstzulassung, Sortierung `order` sind gesperrt), Alter und
+  km selbst filtern.
+- CAPTCHAs und Bot-Prüfungen („Bist du ein Mensch?“) **nie umgehen oder selbst lösen**, auch nicht
+  mit Erlaubnis. Bekannt: autot.porsche.fi (Cloudflare). Solche Seiten im Protokoll mit Link als
+  „manuell prüfen“ vermerken und weitermachen.
+- Sicherheitsmerkmale von Seiten (z. B. Formular-Tokens) nicht auslesen, um an Daten zu kommen
+  (betrifft porsche.dk). Fällt ein Land aus, die anderen weiter durchsuchen und den Fehler melden.
 
-- Höflich abfragen: Pausen zwischen den Anfragen, keine Massenabfragen, ehrlicher User-Agent.
-- **CAPTCHAs oder Bot-Sperren nie umgehen.** Seite überspringen und im Protokoll melden.
-- Nutzungsbedingungen beachten. Wenn eine Seite automatische Abfragen ausdrücklich untersagt, Artur informieren, statt weiterzumachen.
-- Fällt ein Land aus, läuft die Suche für die übrigen weiter, und der Fehler steht im Protokoll und in der E-Mail.
+## 9. Technik
+- Python 3.12. Module: `autosuche/suche/porsche.py` (Porsche Finder), `autosuche/suche/autotalli_fi.py`
+  (Finnland), Steuerlogik in `autosuche/steuern/`, Bericht in `autosuche/bericht/`.
+- Einstellungen ohne Programmierung: `config/suchauftraege.yaml` (Modelle, Länder, Alter, km,
+  Top-Anzahl 25), `config/steuern.yaml` (Sätze, Regeln, Quellen).
+- Zeitplan: GitHub Actions täglich **6:00 Uhr Wiener Zeit** ab 04.12.2026, zusätzlich manuell startbar.
+  Der tägliche Lauf ist ein reines Python-Programm und braucht kein Claude.
+- Tagesdaten als JSON unter `daten/JJJJ-MM-TT/` (für „neu“ und „Preis gesenkt“).
+- Steuerberechnung mit Unit-Tests absichern, je Land mindestens ein echter Fall.
 
----
+## 10. Arbeitsweise mit Artur
+- Deutsch, kurz, ohne Fachjargon. Bei steuerlichen Unklarheiten nachfragen statt annehmen.
+- Erst einen kleinen funktionierenden Schritt liefern, dann erweitern.
+- Änderungen über Pull Requests mit verständlicher Beschreibung, kein direkter Push auf `main`
+  ohne Freigabe.
 
-## 9. Arbeitsweise mit Artur
-
-- Artur ist Fachmann für Fahrzeughandel, nicht für Programmierung. Erkläre Ergebnisse und Entscheidungen auf Deutsch, kurz und ohne Fachjargon.
-- Erst einen kleinen funktionierenden Schritt liefern, dann erweitern. **Prototyp: Porsche 911, Macan, Cayenne in Deutschland, Österreich, Schweden und Finnland.** Danach die übrigen Länder.
-- Bei steuerlichen Unklarheiten nachfragen statt annehmen.
-- Änderungen über Pull Requests mit verständlicher Beschreibung. Kein direkter Push auf `main` ohne Freigabe.
-
----
-
-## 10. Offene Punkte
-
-- [ ] Sollen die Treffer zusätzlich in das bestehende Kaufgesuche-Werkzeug übernommen werden?
-
-**Erledigt / entschieden (02.12.2026):** Start mit Porsche (911, Macan, Cayenne); G 63 und BMW vorerst nicht; Irland gestrichen; E-Mail office@automobile-selection.com; Versand täglich 6:00 Uhr; „Neu“ nur echte Neuwagen, Tageszulassungen zählen zu „Gebraucht“.
+## 11. Offene Punkte
+- [ ] Schweden: Bestandsseiten der Porsche Center über die Händlersuche anbinden.
+- [ ] Dänemark: porsche.dk liefert Daten nur über ein Formular-Token; Preise inkl. Zulassungssteuer
+      ohne Betrag → vorerst nicht automatisch.
+- [ ] Finnland: k-auto.fi prüfen; Gebrauchte (≤ 12 Monate) ergänzen.
+- [ ] Zulassungssteuern BE, FR, IT, ES, PT, PL, HU, HR, SK, EE, LV, LT, RO, BG klären.
