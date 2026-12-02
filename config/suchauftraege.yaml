@@ -1,0 +1,30 @@
+# Suchaufträge – hier ändert Artur, was gesucht wird.
+# Nach einer Änderung wird sie beim nächsten Lauf automatisch verwendet.
+
+marke: Porsche
+
+modelle:
+  - "911"
+  - Macan
+  - Cayenne
+
+# Fahrzeuge, die älter oder weiter gelaufen sind, werden nicht erfasst.
+max_alter_monate: 12
+max_km: 30000
+
+# Anzahl Plätze je Top-Liste
+top_anzahl: 20
+
+# Prototyp: zuerst diese Länder. Später um die übrigen aus CLAUDE.md erweitern.
+laender:
+  - DE
+  - AT
+  - SE
+  - FI
+
+# Automatischer Tageslauf (6:00 Uhr Wiener Zeit) startet ab diesem Datum.
+start_datum: "2026-12-04"
+
+empfaenger: office@automobile-selection.com
+absender: autosuche@automobile-selection.com
+absender_name: Autosuche AS Automobile Selection

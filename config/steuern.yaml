@@ -1,0 +1,54 @@
+# Steuersätze und Regeln je Land.
+# Jeder Wert hat eine Quelle und ein Stand-Datum. Vor Gebrauch auf Aktualität prüfen.
+
+stand: "2026-12-02"
+
+waehrungen:
+  quelle: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
+
+laender:
+  DE:
+    name: Deutschland
+    waehrung: EUR
+    mwst: 19
+    sondersteuer: keine
+
+  AT:
+    name: Österreich
+    waehrung: EUR
+    mwst: 20
+    sondersteuer: nova
+    nova:
+      rechner: https://www.bmf.gv.at/themen/steuern/kraftfahrzeuge/normverbrauchsabgabe-uebersicht/nova-steuersatz.html
+      rechtsgrundlage: NoVAG 1991 § 6 (PKW)
+      # Formel PKW: Satz % = (CO2 - Abzugsbetrag) / 5, gerundet, höchstens Höchstsatz.
+      # Malus: je g/km über Malusgrenzwert. Abzugsposten wird vom Betrag abgezogen.
+      # Bei Gebrauchten werden Malus und Abzugsposten je vollem Jahr seit EZ um ein Achtel reduziert.
+      abzugsbetrag_g:   # nach Jahr der Lieferung bzw. Erstzulassung
+        2024: 97
+        2025: 94
+        2026: 91
+        2027: 88
+      hoechstsatz_prozent: 80
+      malus_grenze_g: 155
+      malus_je_g_eur: 80
+      abzugsposten_eur: 350
+      mwst_auf_sondersteuer: true
+
+  SE:
+    name: Schweden
+    waehrung: SEK
+    mwst: 25
+    sondersteuer: keine   # keine Zulassungssteuer im Kaufpreis (Bonus-Malus ist jährliche Fahrzeugsteuer)
+
+  FI:
+    name: Finnland
+    waehrung: EUR
+    mwst: 25.5
+    sondersteuer: autovero
+    autovero:
+      rechner: https://www.vero.fi/henkiloasiakkaat/auto/autoverotus/taulukoita_ajoneuvojen_sovelletuista_ve/
+      export: https://www.vero.fi/fi-FI/Henkiloasiakkaat/Autoverotus/Autoveron_vientipalautus(40156)
+      # Vorerst nur herausrechnen, wenn der Betrag im Inserat genannt ist.
+      # Eigene Berechnung nach offizieller Formel folgt, sobald mit dem Vero-Rechner abgesichert.
+      mwst_auf_sondersteuer: false
