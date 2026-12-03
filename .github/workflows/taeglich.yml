@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 180
     defaults:
       run:
-        shell: powershell
+        shell: cmd   # cmd statt PowerShell: keine Skript-Sperre (Execution Policy) auf dem PC
     env:
       PYTHONUTF8: "1"
     steps:
@@ -44,28 +44,7 @@ jobs:
       - name: Suche ausführen
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
-        run: |
-          if ("${{ github.event_name }}" -eq "schedule") {
-            python -m autosuche.main --zeitplan
-          } elseif ("${{ inputs.beispiel }}" -eq "true") {
-            python -m autosuche.main --beispiel
-          } else {
-            python -m autosuche.main
-          }
+        run: python -m autosuche.main ${{ github.event_name == 'schedule' && '--zeitplan' || (inputs.beispiel && '--beispiel' || '') }}
 
       - name: Excel und Tagesdaten speichern
-        run: |
-          if (Test-Path ausgabe) {
-            New-Item -ItemType Directory -Force berichte | Out-Null
-            Copy-Item ausgabe\*.xlsx berichte\ -ErrorAction SilentlyContinue
-          }
-          $aenderungen = git status --porcelain daten berichte
-          if ($aenderungen) {
-            git config user.name "autosuche-bot"
-            git config user.email "autosuche-bot@users.noreply.github.com"
-            git add -A berichte
-            if (Test-Path daten) { git add -A daten }
-            git commit -m "Bericht $(Get-Date -Format yyyy-MM-dd)"
-            git push
-          }
-          if (Test-Path ausgabe) { Remove-Item -Recurse -Force ausgabe }
+        run: python -m autosuche.speichern
