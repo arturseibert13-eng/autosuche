@@ -29,7 +29,7 @@ jobs:
     timeout-minutes: 180
     defaults:
       run:
-        shell: pwsh
+        shell: powershell
     env:
       PYTHONUTF8: "1"
     steps:
