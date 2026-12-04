@@ -1,0 +1,23 @@
+name: Porsche-Zugriff testen
+
+# Einmaliger Langsam-Test auf Arturs PC: 3 Seiten mit je 2 Minuten Pause.
+# Starten: GitHub → Actions → „Porsche-Zugriff testen“ → „Run workflow“.
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: [self-hosted, Windows]
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: cmd
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pakete installieren
+        run: python -m pip install --quiet -r requirements.txt
+      - name: Langsam-Test
+        run: python -m autosuche.zugriffstest_porsche

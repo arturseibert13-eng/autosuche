@@ -11,15 +11,17 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from datetime import date, datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
+import requests
 import yaml
 
 from .bericht.email import sende, zusammenfassung_html
 from .bericht.excel import erstelle_excel
-from .fahrzeug import Fahrzeug, passt_zum_suchauftrag
+from .fahrzeug import Fahrzeug, passt_zum_suchauftrag, SICHER, PRUEFEN
 from .steuern.netto import berechne_netto
 from .steuern.waehrung import lade_ezb_kurse
 from .suche import porsche, autotalli_fi
@@ -40,7 +42,47 @@ def lade_vortag(heute: date) -> dict[str, Fahrzeug]:
     return {d["id"]: Fahrzeug.aus_dict(d) for d in daten}
 
 
-def verlauf_abgleichen(fahrzeuge: list[Fahrzeug], vortag: dict[str, Fahrzeug], heute: date) -> list[str]:
+NETZ_TEST_URL = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+UEBERNEHMEN_MAX_TAGE = 7  # so lange bleiben Fahrzeuge stehen, wenn ihre Quelle ausfällt
+
+
+def warte_auf_internet(versuche: int = 10, pause: float = 60, url: str = NETZ_TEST_URL,
+                       holen=requests.get, schlafen=time.sleep) -> bool:
+    """Nach dem Aufwachen hat der PC oft noch kein Netz. Bis zu ~10 Minuten warten."""
+    for i in range(versuche):
+        try:
+            holen(url, timeout=15)
+            return True
+        except requests.exceptions.RequestException:
+            if i < versuche - 1:
+                print(f"Noch keine Internetverbindung, neuer Versuch in {pause:.0f} s ...")
+                schlafen(pause)
+    return False
+
+
+def nicht_geprueft_uebernehmen(vortag: dict[str, Fahrzeug], aktuelle: set[str],
+                               ausgefallen: set[str], heute: date) -> list[Fahrzeug]:
+    """Fahrzeuge aus Ländern, deren Quelle heute ausgefallen ist, mit Vermerk stehen lassen
+    statt sie als „nicht mehr verfügbar“ zu melden."""
+    uebernommen = []
+    for k, v in vortag.items():
+        if k in aktuelle or v.land not in ausgefallen:
+            continue
+        stand = v.zuletzt_gesehen or heute
+        if (heute - stand).days > UEBERNEHMEN_MAX_TAGE:
+            continue
+        hinweis = f"Quelle heute nicht abrufbar – Stand vom {stand:%d.%m.%Y}"
+        v.grund = [g for g in v.grund if not g.startswith("Quelle heute nicht abrufbar")] + [hinweis]
+        if v.markierung == SICHER:
+            v.markierung = PRUEFEN
+        v.neu_seit_gestern = False
+        v.preis_gesenkt = False
+        uebernommen.append(v)
+    return uebernommen
+
+
+def verlauf_abgleichen(fahrzeuge: list[Fahrzeug], vortag: dict[str, Fahrzeug], heute: date,
+                       ausgefallen: set[str] = frozenset()) -> list[str]:
     for f in fahrzeuge:
         alt = vortag.get(f.id)
         f.zuletzt_gesehen = heute
@@ -52,7 +94,8 @@ def verlauf_abgleichen(fahrzeuge: list[Fahrzeug], vortag: dict[str, Fahrzeug], h
             if f.netto_eur is not None and alt.netto_eur is not None and f.netto_eur < alt.netto_eur - 1:
                 f.preis_gesenkt = True
     aktuelle = {f.id for f in fahrzeuge}
-    return [f"{v.variante} ({v.land}) nicht mehr verfügbar" for k, v in vortag.items() if k not in aktuelle]
+    return [f"{v.variante} ({v.land}) nicht mehr verfügbar" for k, v in vortag.items()
+            if k not in aktuelle and v.land not in ausgefallen]
 
 
 def main(argv=None) -> int:
@@ -81,6 +124,10 @@ def main(argv=None) -> int:
             print("Heute wurde bereits ein Bericht erstellt.")
             return 0
 
+    if not args.beispiel and not warte_auf_internet():
+        print("Keine Internetverbindung – kein Bericht. Der nächste geplante Lauf versucht es erneut.")
+        return 1
+
     protokoll: list[tuple[str, str]] = [("Lauf", f"{jetzt:%d.%m.%Y %H:%M} Wiener Zeit"
                                          + (" – PROBELAUF mit Beispieldaten" if args.beispiel else ""))]
     probleme: list[str] = []
@@ -101,8 +148,12 @@ def main(argv=None) -> int:
         roh = erzeuge(heute)
         kurse.setdefault("SEK", 11.0)
         protokoll.append(("Datenquelle", "erfundene Beispieldaten"))
+        ausgefallen = set()
     else:
         roh = []
+        ausgefallen: set[str] = set()
+        sperren_in_folge = 0
+        finder_abgefragt = False
         for land in auftrag["laender"]:
             if land == "FI":
                 try:
@@ -111,15 +162,33 @@ def main(argv=None) -> int:
                     protokoll.append(("Finnland (Porsche Center über Autotalli)", f"{len(treffer)} Fahrzeuge"))
                     protokoll.extend(("Hinweis FI", h) for h in hinweise)
                 except Exception as e:  # noqa: BLE001
+                    ausgefallen.add("FI")
                     probleme.append(f"Finnland: {e}")
                     protokoll.append(("Finnland", f"FEHLER: {e}"))
                 continue
+            if land in porsche.NICHT_IM_FINDER:
+                msg = f"{land}: nicht im Porsche Finder, offizielle Quelle noch offen"
+                probleme.append(msg)
+                protokoll.append((f"Porsche Finder {land}", f"FEHLER: {msg}"))
+                continue
+            if sperren_in_folge >= porsche.MAX_SPERREN_IN_FOLGE:
+                ausgefallen.add(land)
+                protokoll.append((f"Porsche Finder {land}", "heute ausgelassen (Porsche sperrt, "
+                                  f"nach {porsche.MAX_SPERREN_IN_FOLGE} Sperren in Folge nicht weiter angefragt)"))
+                continue
+            if finder_abgefragt:
+                time.sleep(porsche.PAUSE_ZWISCHEN_LAENDERN)
+            finder_abgefragt = True
             try:
                 treffer = porsche.suche(land, auftrag)
                 roh.extend(treffer)
+                sperren_in_folge = 0
                 protokoll.append((f"Porsche Finder {land}", f"{len(treffer)} Fahrzeuge"))
             except Exception as e:  # noqa: BLE001 – ein Land darf die anderen nicht stoppen
-                probleme.append(str(e))
+                ausgefallen.add(land)
+                if isinstance(e, porsche.Gesperrt):
+                    sperren_in_folge += 1
+                probleme.append(f"{land}: {e}")
                 protokoll.append((f"Porsche Finder {land}", f"FEHLER: {e}"))
 
     fahrzeuge = [f for f in roh if passt_zum_suchauftrag(f, auftrag, heute)]
@@ -127,9 +196,15 @@ def main(argv=None) -> int:
         berechne_netto(f, steuern, kurse, heute)
 
     vortag = {} if args.beispiel else lade_vortag(heute)
-    weg = verlauf_abgleichen(fahrzeuge, vortag, heute)
+    weg = verlauf_abgleichen(fahrzeuge, vortag, heute, ausgefallen)
     if weg:
         protokoll.append(("Nicht mehr verfügbar", "; ".join(weg)))
+    uebernommen = nicht_geprueft_uebernehmen(vortag, {f.id for f in fahrzeuge}, ausgefallen, heute)
+    if uebernommen:
+        fahrzeuge.extend(uebernommen)
+        protokoll.append(("Vom Vortag übernommen", f"{len(uebernommen)} Fahrzeuge aus heute nicht "
+                          f"abrufbaren Quellen ({', '.join(sorted({f.land for f in uebernommen}))}), "
+                          "markiert mit „Quelle heute nicht abrufbar“"))
 
     for code in auftrag["laender"]:
         l = steuern["laender"].get(code, {})

@@ -26,7 +26,10 @@ from ..fahrzeug import Fahrzeug
 BASIS = "https://finder.porsche.com"
 USER_AGENT = ("Mozilla/5.0 (compatible; AutosucheAS/1.0; "
               "+mailto:office@automobile-selection.com)")
-PAUSE_SEKUNDEN = 2.0
+PAUSE_SEKUNDEN = 6.0          # zwischen zwei Seiten (vorher 2 s – zu schnell)
+PAUSE_ZWISCHEN_LAENDERN = 30.0
+MAX_WARTEN_RETRY_AFTER = 120  # Sekunden: länger warten wir nicht, dann Land überspringen
+MAX_SPERREN_IN_FOLGE = 3      # danach restliche Finder-Länder heute auslassen (höflich bleiben)
 MAX_SEITEN = 150
 
 # Länder im Porsche Finder (geprüft 02.12.2026). SE, FI, DK sind nicht im Finder.
@@ -187,12 +190,46 @@ def fahrzeug_aus_item(item: dict, land: str, markt: str, modell: str) -> Fahrzeu
 
 # ---------------------------------------------------------------- Abruf
 
-def _hole(session: requests.Session, url: str) -> str:
-    antwort = session.get(url, timeout=30)
-    if antwort.status_code in (403, 429) or "captcha" in antwort.text[:5000].lower():
-        raise Gesperrt(f"Zugriff gesperrt ({antwort.status_code})")
-    antwort.raise_for_status()
-    return antwort.text
+class KeineVerbindung(Exception):
+    pass
+
+
+def _retry_after(antwort: requests.Response) -> int | None:
+    wert = antwort.headers.get("Retry-After", "").strip()
+    return int(wert) if wert.isdigit() else None
+
+
+def _sperr_text(antwort: requests.Response) -> str:
+    teile = [f"Zugriff gesperrt ({antwort.status_code})"]
+    ra = _retry_after(antwort)
+    if ra is not None:
+        teile.append(f"Porsche bittet um {ra} s Pause")
+    server = antwort.headers.get("Server")
+    if server:
+        teile.append(f"Server: {server}")
+    return ", ".join(teile)
+
+
+def _hole(session: requests.Session, url: str, schlafen=time.sleep) -> str:
+    """Eine Seite holen. Bei 429 mit kurzer Retry-After-Angabe einmal warten und erneut fragen.
+    Bot-Prüfungen werden nie umgangen (CLAUDE.md, Abschnitt 8)."""
+    for versuch in range(2):
+        try:
+            antwort = session.get(url, timeout=30)
+        except requests.exceptions.ConnectionError as e:
+            raise KeineVerbindung("keine Verbindung zu finder.porsche.com (Internet am PC prüfen)") from e
+        if "captcha" in antwort.text[:5000].lower():
+            raise Gesperrt(f"Bot-Prüfung (CAPTCHA), manuell prüfen: {url}")
+        if antwort.status_code == 429 and versuch == 0:
+            ra = _retry_after(antwort)
+            if ra is not None and ra <= MAX_WARTEN_RETRY_AFTER:
+                schlafen(ra + 1)
+                continue
+        if antwort.status_code in (403, 429):
+            raise Gesperrt(_sperr_text(antwort))
+        antwort.raise_for_status()
+        return antwort.text
+    raise Gesperrt("Zugriff gesperrt (429)")
 
 
 def suche(land: str, auftrag: dict) -> list[Fahrzeug]:
