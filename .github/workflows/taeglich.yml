@@ -7,8 +7,8 @@ on:
   schedule:
     # 6:00 Uhr Wiener Zeit: im Winter 05:00 UTC, im Sommer 04:00 UTC.
     # Das Programm läuft nur ab 6 Uhr Wiener Zeit und nur einmal pro Tag.
-    - cron: "0 4 * * *"
-    - cron: "0 5 * * *"
+    - cron: "0 4 * * 2,4"
+    - cron: "0 5 * * 2,4"
   workflow_dispatch:
     inputs:
       beispiel:
