@@ -24,7 +24,7 @@ from .bericht.excel import erstelle_excel
 from .fahrzeug import Fahrzeug, passt_zum_suchauftrag, SICHER, PRUEFEN
 from .steuern.netto import berechne_netto
 from .steuern.waehrung import lade_ezb_kurse
-from .suche import porsche, autotalli_fi
+from .suche import porsche, autotalli_fi, hedin_se, skandinavien
 
 WURZEL = Path(__file__).resolve().parent.parent
 WIEN = ZoneInfo("Europe/Vienna")
@@ -165,6 +165,21 @@ def main(argv=None) -> int:
                     ausgefallen.add("FI")
                     probleme.append(f"Finnland: {e}")
                     protokoll.append(("Finnland", f"FEHLER: {e}"))
+                continue
+            if land == "SE":
+                try:
+                    treffer, hinweise = hedin_se.suche(auftrag, heute)
+                    roh.extend(treffer)
+                    protokoll.append(("Schweden (Porsche Center über hedinautomotive.se)", f"{len(treffer)} Fahrzeuge"))
+                    protokoll.extend(("Hinweis SE", h) for h in hinweise)
+                except Exception as e:  # noqa: BLE001
+                    ausgefallen.add("SE")
+                    probleme.append(f"Schweden: {e}")
+                    protokoll.append(("Schweden", f"FEHLER: {e}"))
+                protokoll.extend(skandinavien.protokoll_se())
+                continue
+            if land == "DK":
+                protokoll.extend(skandinavien.protokoll_dk())
                 continue
             if land in porsche.NICHT_IM_FINDER:
                 msg = f"{land}: nicht im Porsche Finder, offizielle Quelle noch offen"
