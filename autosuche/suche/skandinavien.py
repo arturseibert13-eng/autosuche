@@ -19,11 +19,10 @@ PORSCHE_CENTER_SE = [
     ("Porsche Center Linköping", "https://hedinautomotive.se/bilar/kop-bil/alla-bilar", AUTOMATISCH),
     ("Porsche Center Umeå", "https://hedinautomotive.se/bilar/kop-bil/alla-bilar", AUTOMATISCH),
     ("Porsche Center Luleå", "https://hedinautomotive.se/bilar/kop-bil/alla-bilar", AUTOMATISCH),
-    # Din Bil – dinbil.se zeigt ohne Skript nur die 12 neuesten Fahrzeuge, den Rest lädt die
-    # Seite über eine interne Schnittstelle nach. Noch nicht freigegeben → von Hand.
-    ("Porsche Center Stockholm", "https://dinbil.se/porsche/bilar-i-lager/alla-bilar-i-lager", MANUELL),
-    ("Porsche Center Danderyd", "https://dinbil.se/porsche/bilar-i-lager/alla-bilar-i-lager", MANUELL),
-    ("Porsche Service Center Östermalm", "https://dinbil.se/porsche/bilar-i-lager/alla-bilar-i-lager", MANUELL),
+    # Din Bil – dinbil.se, Liste über die Schnittstelle der Seite (freigegeben von Artur 08.12.2026)
+    ("Porsche Center Stockholm", "https://dinbil.se/porsche/bilar-i-lager/alla-bilar-i-lager", AUTOMATISCH),
+    ("Porsche Center Danderyd", "https://dinbil.se/porsche/bilar-i-lager/alla-bilar-i-lager", AUTOMATISCH),
+    ("Porsche Service Center Östermalm", "https://dinbil.se/porsche/bilar-i-lager/alla-bilar-i-lager", AUTOMATISCH),
     # Diese Center verlinken nur auf Börsen (Wayke, Blocket) – laut Auftrag nicht erlaubt.
     ("Porsche Center Malmö", "https://www.wayke.se/aterforsaljare/porsche-center-malmo", MANUELL),
     ("Porsche Center Helsingborg", "https://www.wayke.se/aterforsaljare/porsche-center-helsingborg", MANUELL),
@@ -33,9 +32,6 @@ PORSCHE_CENTER_SE = [
 ]
 
 GRUND_SE = {
-    "Porsche Center Stockholm": "dinbil.se zeigt ohne Skript nur 12 Fahrzeuge",
-    "Porsche Center Danderyd": "dinbil.se zeigt ohne Skript nur 12 Fahrzeuge",
-    "Porsche Service Center Östermalm": "dinbil.se zeigt ohne Skript nur 12 Fahrzeuge",
     "Porsche Center Malmö": "Bestand nur auf Wayke (Börse)",
     "Porsche Center Helsingborg": "Bestand nur auf Wayke (Börse)",
     "Porsche Center Uppsala": "Bestand nur auf Blocket (Börse)",

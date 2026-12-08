@@ -147,8 +147,8 @@ Ablage: Ordner `berichte/` im Repository. E-Mail-Versand vorerst aus (einschaltb
 ## 11. Offene Punkte
 - [x] Schweden (08.12.2026): 7 Hedin-Center (Göteborg, Halmstad, Borås, Jönköping, Linköping,
       Umeå, Luleå) automatisch über hedinautomotive.se (`autosuche/suche/hedin_se.py`).
-- [ ] Schweden: Din Bil (Stockholm, Danderyd, Östermalm) – dinbil.se zeigt ohne Skript nur 12
-      Fahrzeuge, Rest nur über interne Schnittstelle → Freigabe durch Artur offen.
+- [x] Schweden: Din Bil (Stockholm, Danderyd, Östermalm) über dinbil.se inkl. deren Schnittstelle
+      /api/lagerbilar/getcarswithfilter (freigegeben von Artur am 08.12.2026), `dinbil_se.py`.
 - [ ] Schweden: Malmö, Helsingborg (Wayke), Uppsala, Örebro, Kalmar (Blocket) verlinken nur auf
       Börsen → „manuell prüfen“, Ausnahme wie bei Finnland nur mit Arturs Freigabe.
 - [ ] Dänemark: porsche.dk zeigt 14 von 71 Fahrzeugen, Rest nur über ein Formular-Token; Preise inkl.

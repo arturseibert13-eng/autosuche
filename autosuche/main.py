@@ -24,7 +24,7 @@ from .bericht.excel import erstelle_excel
 from .fahrzeug import Fahrzeug, passt_zum_suchauftrag, SICHER, PRUEFEN
 from .steuern.netto import berechne_netto
 from .steuern.waehrung import lade_ezb_kurse
-from .suche import porsche, autotalli_fi, hedin_se, skandinavien
+from .suche import porsche, autotalli_fi, hedin_se, dinbil_se, skandinavien
 
 WURZEL = Path(__file__).resolve().parent.parent
 WIEN = ZoneInfo("Europe/Vienna")
@@ -167,15 +167,21 @@ def main(argv=None) -> int:
                     protokoll.append(("Finnland", f"FEHLER: {e}"))
                 continue
             if land == "SE":
-                try:
-                    treffer, hinweise = hedin_se.suche(auftrag, heute)
-                    roh.extend(treffer)
-                    protokoll.append(("Schweden (Porsche Center über hedinautomotive.se)", f"{len(treffer)} Fahrzeuge"))
-                    protokoll.extend(("Hinweis SE", h) for h in hinweise)
-                except Exception as e:  # noqa: BLE001
+                # Zwei Betreiber, zwei Quellen. Fällt eine aus, läuft die andere weiter.
+                se_fehler = 0
+                for name, modul in (("hedinautomotive.se", hedin_se), ("dinbil.se", dinbil_se)):
+                    try:
+                        treffer, hinweise = modul.suche(auftrag, heute)
+                        roh.extend(treffer)
+                        protokoll.append((f"Schweden (Porsche Center über {name})", f"{len(treffer)} Fahrzeuge"))
+                        protokoll.extend(("Hinweis SE", h) for h in hinweise)
+                    except Exception as e:  # noqa: BLE001
+                        se_fehler += 1
+                        probleme.append(f"Schweden ({name}): {e}")
+                        protokoll.append((f"Schweden ({name})", f"FEHLER: {e}"))
+                if se_fehler:
+                    # Fahrzeuge vom Vortag stehen lassen statt sie als verkauft zu melden.
                     ausgefallen.add("SE")
-                    probleme.append(f"Schweden: {e}")
-                    protokoll.append(("Schweden", f"FEHLER: {e}"))
                 protokoll.extend(skandinavien.protokoll_se())
                 continue
             if land == "DK":
