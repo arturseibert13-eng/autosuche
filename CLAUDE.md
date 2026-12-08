@@ -145,8 +145,13 @@ Ablage: Ordner `berichte/` im Repository. E-Mail-Versand vorerst aus (einschaltb
   ohne Freigabe.
 
 ## 11. Offene Punkte
-- [ ] Schweden: Bestandsseiten der Porsche Center über die Händlersuche anbinden.
-- [ ] Dänemark: porsche.dk liefert Daten nur über ein Formular-Token; Preise inkl. Zulassungssteuer
-      ohne Betrag → vorerst nicht automatisch.
+- [x] Schweden (08.12.2026): 7 Hedin-Center (Göteborg, Halmstad, Borås, Jönköping, Linköping,
+      Umeå, Luleå) automatisch über hedinautomotive.se (`autosuche/suche/hedin_se.py`).
+- [x] Schweden: Din Bil (Stockholm, Danderyd, Östermalm) über dinbil.se inkl. deren Schnittstelle
+      /api/lagerbilar/getcarswithfilter (freigegeben von Artur am 08.12.2026), `dinbil_se.py`.
+- [ ] Schweden: Malmö, Helsingborg (Wayke), Uppsala, Örebro, Kalmar (Blocket) verlinken nur auf
+      Börsen → „manuell prüfen“, Ausnahme wie bei Finnland nur mit Arturs Freigabe.
+- [ ] Dänemark: porsche.dk zeigt 14 von 71 Fahrzeugen, Rest nur über ein Formular-Token; Preise inkl.
+      Registreringsafgift ohne Betrag → vorerst nicht automatisch („manuell prüfen“ im Protokoll).
 - [ ] Finnland: k-auto.fi prüfen; Gebrauchte (≤ 12 Monate) ergänzen.
 - [ ] Zulassungssteuern BE, FR, IT, ES, PT, PL, HU, HR, SK, EE, LV, LT, RO, BG klären.

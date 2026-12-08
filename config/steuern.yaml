@@ -6,9 +6,10 @@
 #   nova        – Österreich, wird berechnet (oder aus der Preisaufschlüsselung übernommen)
 #   bpm         – Niederlande, im Preis enthalten; nur herausrechenbar, wenn der Betrag genannt ist
 #   autovero    – Finnland, nur herausrechenbar, wenn der Betrag genannt ist
+#   registreringsafgift – Dänemark, im Preis enthalten; nur herausrechenbar, wenn der Betrag genannt ist
 #   ungeprueft  – noch nicht recherchiert: Netto nur ohne MwSt., Markierung "prüfen"
 
-stand: "2026-12-02"
+stand: "2026-12-08"
 
 waehrungen:
   quelle: https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml
@@ -62,8 +63,17 @@ laender:
   RO: {name: Rumänien, waehrung: RON, mwst: 21, sondersteuer: ungeprueft}
   BG: {name: Bulgarien, waehrung: EUR, mwst: 20, sondersteuer: ungeprueft}
 
-  # Nicht im Porsche Finder (Stand 02.12.2026) – Quelle noch offen:
-  SE: {name: Schweden, waehrung: SEK, mwst: 25, sondersteuer: keine}
+  # Nicht im Porsche Finder (Stand 02.12.2026):
+  SE:
+    name: Schweden
+    waehrung: SEK
+    mwst: 25
+    # Keine Zulassungssteuer im Händlerpreis. Der „Malus“ ist eine jährliche Fahrzeugsteuer
+    # des Halters und steckt nicht im Kaufpreis.
+    sondersteuer: keine
+    hinweis: >-
+      Hedin-Porsche-Center nennen den Preis exkl. moms und ob die moms ausweisbar ist
+      (avdragsgill). Nicht ausweisbar = VMB (Vinstmarginalbeskattning) = differenzbesteuert.
   FI:
     name: Finnland
     waehrung: EUR
@@ -73,4 +83,12 @@ laender:
       rechner: https://www.vero.fi/henkiloasiakkaat/auto/autoverotus/taulukoita_ajoneuvojen_sovelletuista_ve/
       export: https://www.vero.fi/fi-FI/Henkiloasiakkaat/Autoverotus/Autoveron_vientipalautus(40156)
       mwst_auf_sondersteuer: false
-  DK: {name: Dänemark, waehrung: DKK, mwst: 25, sondersteuer: ungeprueft}
+  DK:
+    name: Dänemark
+    waehrung: DKK
+    mwst: 25
+    sondersteuer: registreringsafgift
+    registreringsafgift:
+      hinweis: porsche.dk nennt Preise inkl. Registreringsafgift, aber keinen Betrag.
+      quelle: https://skat.dk/borger/bil/registreringsafgift
+      mwst_auf_sondersteuer: false

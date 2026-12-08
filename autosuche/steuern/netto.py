@@ -81,14 +81,17 @@ def berechne_netto(f: Fahrzeug, steuern: dict, kurse: dict[str, float], heute: d
         netto = brutto_eur / teiler
         f.grund.append(f"Zulassungssteuer {land.get('name', f.land)} noch nicht geprüft")
 
-    elif art == "bpm":
+    elif art in ("bpm", "registreringsafgift"):
+        # Im Preis enthalten, keine MwSt. darauf. Nur herausrechenbar, wenn der Betrag genannt ist.
+        name = "BPM" if art == "bpm" else "Registreringsafgift"
         if f.sondersteuer_im_inserat is not None:
-            bpm_eur = f.sondersteuer_im_inserat / kurs
-            netto = (brutto_eur - bpm_eur) / teiler
-            f.sondersteuer_eur = round(bpm_eur, 2)
-            f.sondersteuer_art = "BPM laut Inserat"
+            st_eur = f.sondersteuer_im_inserat / kurs
+            netto = (brutto_eur - st_eur) / teiler
+            f.sondersteuer_eur = round(st_eur, 2)
+            f.sondersteuer_art = f"{name} laut Inserat"
+            weg.append(f"{name} laut Inserat {st_eur:,.0f} EUR")
         else:
-            return _offen(f, "BPM im Preis enthalten, Betrag nicht genannt")
+            return _offen(f, f"{name} im Preis enthalten, Betrag nicht genannt")
 
     elif art == "nova":
         if _ist_elektro(f):
