@@ -15,10 +15,20 @@ max_km: 30000
 # Anzahl Plätze je Top-Liste
 top_anzahl: 25
 
-# Alle Länder aus CLAUDE.md. SE, FI und DK sind nicht im Porsche Finder:
-# SE über die Websites der Porsche Center (Hedin), FI über Autotalli (Porsche Center),
-# DK nur als "manuell prüfen" im Protokoll.
-laender: [DE, AT, NL, BE, LU, FR, IT, ES, PT, DK, SE, FI, EE, LV, LT, PL, CZ, SK, HU, SI, HR, RO, BG]
+# Länder (neu festgelegt von Artur am 09.12.2026). SE, FI und DK sind nicht im Porsche Finder:
+# SE über die Websites der Porsche Center (Hedin, Din Bil), FI über Autotalli (Porsche Center),
+# DK nur als "manuell prüfen" im Protokoll. Alle übrigen über den Porsche Finder.
+# Nicht mehr dabei: AT, BE, FR, ES, PT, HU, HR, RO, BG.
+laender: [SE, FI, DK, NL, LU, IT, SI, SK, CZ, PL, LT, LV, EE, DE]
+
+# Browser-Helfer: Sperrt der Porsche Finder die direkte Abfrage, öffnet das Programm die Seiten
+# in einem echten Browser (Chrome bzw. Edge auf dem PC), langsam und nur lesend.
+# Sperren und Prüfseiten werden nie umgangen. Zum Abschalten auf false setzen.
+finder_browser_helfer: true
+
+# Fehlen Finder-Länder (Sperre), bekommt Artur eine GitHub-Meldung (mit E-Mail von GitHub)
+# und – wenn der Brevo-Schlüssel hinterlegt ist – eine Warn-E-Mail an "empfaenger".
+warnung_per_email: true
 
 # Automatischer Tageslauf (6:00 Uhr Wiener Zeit) startet ab diesem Datum.
 start_datum: "2026-12-04"

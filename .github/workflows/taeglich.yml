@@ -18,6 +18,7 @@ on:
 
 permissions:
   contents: write
+  issues: write     # Meldung an Artur, wenn Porsche-Finder-Länder fehlen
 
 concurrency:
   group: autosuche
@@ -26,7 +27,7 @@ concurrency:
 jobs:
   suche:
     runs-on: [self-hosted, Windows]
-    timeout-minutes: 180
+    timeout-minutes: 300   # Browser-Helfer ist langsamer als die direkte Abfrage
     defaults:
       run:
         shell: cmd   # cmd statt PowerShell: keine Skript-Sperre (Execution Policy) auf dem PC
@@ -44,6 +45,7 @@ jobs:
       - name: Suche ausführen
         env:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python -m autosuche.main ${{ github.event_name == 'schedule' && '--zeitplan' || (inputs.beispiel && '--beispiel' || '') }}
 
       - name: Excel und Tagesdaten speichern
