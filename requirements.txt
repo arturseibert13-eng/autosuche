@@ -2,4 +2,5 @@ requests>=2.31
 PyYAML>=6.0
 openpyxl>=3.1
 pytest>=8.0
+playwright>=1.48   # Browser-Helfer für den Porsche Finder (nutzt vorhandenen Chrome/Edge)
 tzdata>=2024.1   # Zeitzonen-Daten, unter Windows nötig

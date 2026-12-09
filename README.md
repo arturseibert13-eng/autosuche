@@ -24,7 +24,8 @@ Mit dem Häkchen „Probelauf mit erfundenen Beispieldaten“ wird nur getestet,
 - [x] Steuerberechnung: DE, AT (NoVA, mit echtem Fall geprüft), NL (BPM offen), übrige Länder MwSt. + Hinweis „prüfen“
 - [x] Excel-Bericht und E-Mail-Versand über Brevo
 - [x] Zeitplan 6:00 Uhr
-- [x] Porsche Finder angebunden (18 Länder; SE, FI, DK nicht im Finder)
+- [x] Porsche Finder angebunden (seit 09.12.2026: NL, LU, IT, SI, SK, CZ, PL, LT, LV, EE, DE; SE, FI, DK nicht im Finder)
+- [x] Browser-Helfer: sperrt der Finder, werden die Seiten langsam in Chrome/Edge geöffnet; klappt auch das nicht, kommt eine GitHub-Meldung
 - [x] Finnland: Porsche Center über Autotalli (Autovero exakt)
 - [x] Ergebnis: Top 25 aus ganz Europa je Kategorie und Modell
 - [ ] Schweden, Dänemark, weitere Sondersteuern

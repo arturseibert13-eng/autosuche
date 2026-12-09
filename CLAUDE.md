@@ -47,10 +47,11 @@ PL pl/pl-PL · CZ cz/cs-CZ · SK sk/sk-SK · HU hu/hu-HU · SI si/sl-SI · HR hr
 RO ro/ro-RO · BG bg/bg-BG. Zustände: condition=new, used, porsche_approved.
 
 ## 3. Länder
-**Durchsuchen:** Deutschland, Österreich, Niederlande, Belgien, Luxemburg, Frankreich, Italien,
-Spanien, Portugal, Dänemark, Schweden, Finnland, Estland, Lettland, Litauen, Polen, Tschechien,
-Slowakei, Ungarn, Slowenien, Kroatien, Rumänien, Bulgarien.
-Schweden und Finnland sind besonders wichtig.
+**Durchsuchen (neu festgelegt von Artur am 09.12.2026):** Schweden, Finnland, Dänemark,
+Niederlande, Luxemburg, Italien, Slowenien, Slowakei, Tschechien, Polen, Litauen, Lettland,
+Estland, Deutschland. Schweden und Finnland sind besonders wichtig.
+**Seit 09.12.2026 nicht mehr:** Österreich, Belgien, Frankreich, Spanien, Portugal, Ungarn,
+Kroatien, Rumänien, Bulgarien (Steuerregeln dafür bleiben in `config/steuern.yaml` erhalten).
 
 **Nicht durchsuchen:** Schweiz, Großbritannien, Irland, Türkei, Moldawien, Norwegen,
 Nordmazedonien, Bosnien und Herzegowina, Serbien, Albanien, Griechenland, Zypern, Malta.
@@ -122,6 +123,13 @@ Ablage: Ordner `berichte/` im Repository. E-Mail-Versand vorerst aus (einschaltb
 - CAPTCHAs und Bot-Prüfungen („Bist du ein Mensch?“) **nie umgehen oder selbst lösen**, auch nicht
   mit Erlaubnis. Bekannt: autot.porsche.fi (Cloudflare). Solche Seiten im Protokoll mit Link als
   „manuell prüfen“ vermerken und weitermachen.
+- **Browser-Helfer (seit 09.12.2026, auf Arturs Wunsch):** Lehnt der Porsche Finder die direkte
+  Abfrage ab (HTTP 429), öffnet das Programm die Finder-Seiten in einem echten Browser auf Arturs PC
+  (Chrome bzw. Edge über Playwright, frisches Profil, keine Tarnung, 8–14 s Pause, keine Bilder),
+  `autosuche/suche/porsche_browser.py`. Nur finder.porsche.com, nur lesen. Zeigt der Browser eine
+  Sperr- oder Prüfseite, wird nichts angeklickt oder gelöst; nach 2 Sperren in Folge ist für den Tag
+  Schluss. Fehlen Finder-Länder, bekommt Artur eine GitHub-Meldung (Issue) und, wenn Brevo
+  eingerichtet ist, eine Warn-E-Mail (`autosuche/benachrichtigung.py`). Nie still überspringen.
 - Sicherheitsmerkmale von Seiten (z. B. Formular-Tokens) nicht auslesen, um an Daten zu kommen
   (betrifft porsche.dk). Fällt ein Land aus, die anderen weiter durchsuchen und den Fehler melden.
 

@@ -4,6 +4,7 @@ Aufruf auf Arturs PC (oder in GitHub über „Porsche-Zugriff testen“):
     python -m autosuche.zugriffstest_porsche
 
 Fragt nur 3 Seiten ab, mit je 2 Minuten Pause, ehrlicher User-Agent wie im Tageslauf.
+Danach 1 Seite über den Browser-Helfer (echter Chrome/Edge), um zu sehen, ob der durchkommt.
 Nichts wird umgangen; es wird nur festgehalten, was Porsche antwortet.
 """
 from __future__ import annotations
@@ -51,6 +52,21 @@ def main() -> int:
               "an der Menge. Automatische Abfragen sind offenbar nicht erwünscht; offizieller Zugang nötig.")
     else:
         print("ERGEBNIS: gemischt – siehe Zeilen oben.")
+
+    print()
+    print("Browser-Helfer: 1 Seite im echten Browser (Chrome/Edge) ...", flush=True)
+    from .suche.porsche import Gesperrt, items_und_seiten
+    from .suche.porsche_browser import FinderBrowser
+    url = f"{BASIS}/{SEITEN[1]}"
+    try:
+        with FinderBrowser() as b:
+            html = b.hole(url)
+        items, seiten = items_und_seiten(html)
+        print(f"ERGEBNIS Browser ({b.kanal}): kommt durch – {len(items)} Fahrzeuge auf Seite 1 von {seiten}.")
+    except Gesperrt as e:
+        print(f"ERGEBNIS Browser: gesperrt – {e}")
+    except Exception as e:  # noqa: BLE001
+        print(f"ERGEBNIS Browser: Fehler – {e}")
     return 0
 
 

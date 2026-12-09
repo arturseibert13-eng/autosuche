@@ -10,7 +10,9 @@ Datenweg (untersucht am 02.12.2026 gemeinsam mit Artur):
   Alter und km selbst.
 
 Regeln (CLAUDE.md, Abschnitt 8): höflich abfragen, Pausen, keine CAPTCHAs oder
-Bot-Sperren umgehen. Bei Sperre: Land überspringen und melden.
+Bot-Sperren umgehen. Bei Sperre der direkten Abfrage (HTTP 429): auf den Browser-Helfer
+(porsche_browser.py) umschalten. Sperrt auch der Browser: Land auslassen und Artur
+benachrichtigen (autosuche/benachrichtigung.py).
 """
 from __future__ import annotations
 
@@ -29,7 +31,6 @@ USER_AGENT = ("Mozilla/5.0 (compatible; AutosucheAS/1.0; "
 PAUSE_SEKUNDEN = 6.0          # zwischen zwei Seiten (vorher 2 s – zu schnell)
 PAUSE_ZWISCHEN_LAENDERN = 30.0
 MAX_WARTEN_RETRY_AFTER = 120  # Sekunden: länger warten wir nicht, dann Land überspringen
-MAX_SPERREN_IN_FOLGE = 3      # danach restliche Finder-Länder heute auslassen (höflich bleiben)
 MAX_SEITEN = 150
 
 # Länder im Porsche Finder (geprüft 02.12.2026). SE, FI, DK sind nicht im Finder.
@@ -232,15 +233,22 @@ def _hole(session: requests.Session, url: str, schlafen=time.sleep) -> str:
     raise Gesperrt("Zugriff gesperrt (429)")
 
 
-def suche(land: str, auftrag: dict) -> list[Fahrzeug]:
+def suche(land: str, auftrag: dict, hole_seite=None) -> list[Fahrzeug]:
+    """Alle Fahrzeuge eines Landes. hole_seite(url) -> html; ohne Angabe direkte Abfrage."""
     if land in NICHT_IM_FINDER:
         raise NochNichtAngebunden(f"{land}: nicht im Porsche Finder, offizielle Quelle noch offen")
     markt = MAERKTE.get(land)
     if not markt:
         raise NochNichtAngebunden(f"{land}: kein Porsche-Finder-Markt hinterlegt")
 
-    session = requests.Session()
-    session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "de,en;q=0.8"})
+    if hole_seite is None:
+        session = requests.Session()
+        session.headers.update({"User-Agent": USER_AGENT, "Accept-Language": "de,en;q=0.8"})
+
+        def hole_seite(url):
+            html = _hole(session, url)
+            time.sleep(PAUSE_SEKUNDEN)
+            return html
     ergebnis: dict[str, Fahrzeug] = {}
 
     for modell in auftrag["modelle"]:
@@ -252,12 +260,105 @@ def suche(land: str, auftrag: dict) -> list[Fahrzeug]:
             seite, seiten = 1, 1
             while seite <= min(seiten, MAX_SEITEN):
                 url = f"{BASIS}/{markt}/search/{slug}?model={slug}&condition={zustand}&page={seite}"
-                html = _hole(session, url)
+                html = hole_seite(url)
                 items, seiten = items_und_seiten(html)
                 for it in items:
                     f = fahrzeug_aus_item(it, land, markt, modell)
                     if f:
                         ergebnis[f.id] = f
                 seite += 1
-                time.sleep(PAUSE_SEKUNDEN)
     return list(ergebnis.values())
+
+
+# ---------------------------------------------------------------- Ablauf über alle Finder-Länder
+
+MAX_BROWSER_SPERREN_IN_FOLGE = 2   # sperrt Porsche auch den Browser zweimal, hören wir für heute auf
+
+
+def alle_laender(laender: list[str], auftrag: dict, browser_starten=None, schlafen=time.sleep,
+                 direkt=None) -> dict:
+    """Fragt die Finder-Länder nacheinander ab.
+
+    1. Zuerst direkt (schnell, wenig Last).
+    2. Sperrt Porsche (HTTP 429/403), wird ab diesem Land der Browser-Helfer verwendet –
+       das gesperrte Land wird im Browser noch einmal vollständig abgefragt.
+    3. Sperrt auch der Browser zweimal in Folge, werden die restlichen Länder heute ausgelassen.
+
+    Ergebnis: dict mit treffer, protokoll, probleme, ausgefallen, gesperrt (Länder, die heute
+    trotz Browser fehlen -> Benachrichtigung an Artur).
+    """
+    direkt = direkt or suche
+    if browser_starten is None and auftrag.get("finder_browser_helfer", True):
+        from .porsche_browser import FinderBrowser
+        browser_starten = FinderBrowser
+    erg = {"treffer": [], "protokoll": [], "probleme": [], "ausgefallen": set(), "gesperrt": []}
+    modus = "direkt"
+    browser = None
+    browser_sperren = 0
+    erstes = True
+    try:
+        for land in laender:
+            if modus == "aus":
+                erg["ausgefallen"].add(land)
+                erg["gesperrt"].append(land)
+                erg["protokoll"].append((f"Porsche Finder {land}", "heute ausgelassen (Porsche sperrt auch "
+                                         "den Browser-Helfer; nicht weiter angefragt)"))
+                continue
+            if not erstes:
+                schlafen(PAUSE_ZWISCHEN_LAENDERN)
+            erstes = False
+
+            if modus == "direkt":
+                try:
+                    treffer = direkt(land, auftrag)
+                    erg["treffer"].extend(treffer)
+                    erg["protokoll"].append((f"Porsche Finder {land}", f"{len(treffer)} Fahrzeuge (direkt)"))
+                    continue
+                except Gesperrt as e:
+                    erg["protokoll"].append((f"Porsche Finder {land}", f"direkt gesperrt ({e}) – "
+                                             "ab jetzt über den Browser-Helfer"))
+                    if browser_starten is None:
+                        erg["ausgefallen"].add(land)
+                        erg["gesperrt"].append(land)
+                        erg["probleme"].append(f"{land}: {e} (Browser-Helfer ausgeschaltet)")
+                        continue
+                    modus = "browser"
+                except Exception as e:  # noqa: BLE001 – ein Land darf die anderen nicht stoppen
+                    erg["ausgefallen"].add(land)
+                    erg["probleme"].append(f"{land}: {e}")
+                    erg["protokoll"].append((f"Porsche Finder {land}", f"FEHLER: {e}"))
+                    continue
+
+            # Browser-Helfer
+            if browser is None:
+                try:
+                    browser = browser_starten()
+                    browser.__enter__()
+                except Exception as e:  # noqa: BLE001
+                    browser = None
+                    msg = f"Browser-Helfer startet nicht: {e}"
+                    erg["probleme"].append(msg)
+                    erg["protokoll"].append(("Browser-Helfer", f"FEHLER: {msg}"))
+                    erg["ausgefallen"].add(land)
+                    erg["gesperrt"].append(land)
+                    modus = "aus"
+                    continue
+                erg["protokoll"].append(("Browser-Helfer", f"gestartet ({getattr(browser, 'kanal', '') or 'Browser'})"))
+            try:
+                treffer = suche(land, auftrag, hole_seite=browser.hole)
+                erg["treffer"].extend(treffer)
+                browser_sperren = 0
+                erg["protokoll"].append((f"Porsche Finder {land}", f"{len(treffer)} Fahrzeuge (Browser-Helfer)"))
+            except Exception as e:  # noqa: BLE001
+                erg["ausgefallen"].add(land)
+                erg["probleme"].append(f"{land}: {e}")
+                erg["protokoll"].append((f"Porsche Finder {land}", f"FEHLER (Browser-Helfer): {e}"))
+                if isinstance(e, Gesperrt):
+                    erg["gesperrt"].append(land)
+                    browser_sperren += 1
+                    if browser_sperren >= MAX_BROWSER_SPERREN_IN_FOLGE:
+                        modus = "aus"
+    finally:
+        if browser is not None:
+            browser.__exit__(None, None, None)
+    return erg

@@ -21,6 +21,7 @@ import yaml
 
 from .bericht.email import sende, zusammenfassung_html
 from .bericht.excel import erstelle_excel
+from .benachrichtigung import melde, text_finder_gesperrt
 from .fahrzeug import Fahrzeug, passt_zum_suchauftrag, SICHER, PRUEFEN
 from .steuern.netto import berechne_netto
 from .steuern.waehrung import lade_ezb_kurse
@@ -152,8 +153,7 @@ def main(argv=None) -> int:
     else:
         roh = []
         ausgefallen: set[str] = set()
-        sperren_in_folge = 0
-        finder_abgefragt = False
+        finder_laender: list[str] = []
         for land in auftrag["laender"]:
             if land == "FI":
                 try:
@@ -187,30 +187,26 @@ def main(argv=None) -> int:
             if land == "DK":
                 protokoll.extend(skandinavien.protokoll_dk())
                 continue
-            if land in porsche.NICHT_IM_FINDER:
+            if land in porsche.NICHT_IM_FINDER or land not in porsche.MAERKTE:
                 msg = f"{land}: nicht im Porsche Finder, offizielle Quelle noch offen"
                 probleme.append(msg)
                 protokoll.append((f"Porsche Finder {land}", f"FEHLER: {msg}"))
                 continue
-            if sperren_in_folge >= porsche.MAX_SPERREN_IN_FOLGE:
-                ausgefallen.add(land)
-                protokoll.append((f"Porsche Finder {land}", "heute ausgelassen (Porsche sperrt, "
-                                  f"nach {porsche.MAX_SPERREN_IN_FOLGE} Sperren in Folge nicht weiter angefragt)"))
-                continue
-            if finder_abgefragt:
-                time.sleep(porsche.PAUSE_ZWISCHEN_LAENDERN)
-            finder_abgefragt = True
-            try:
-                treffer = porsche.suche(land, auftrag)
-                roh.extend(treffer)
-                sperren_in_folge = 0
-                protokoll.append((f"Porsche Finder {land}", f"{len(treffer)} Fahrzeuge"))
-            except Exception as e:  # noqa: BLE001 – ein Land darf die anderen nicht stoppen
-                ausgefallen.add(land)
-                if isinstance(e, porsche.Gesperrt):
-                    sperren_in_folge += 1
-                probleme.append(f"{land}: {e}")
-                protokoll.append((f"Porsche Finder {land}", f"FEHLER: {e}"))
+            finder_laender.append(land)
+
+        # Porsche Finder: direkt, bei Sperre über den Browser-Helfer (siehe suche/porsche.py)
+        if finder_laender:
+            erg = porsche.alle_laender(finder_laender, auftrag)
+            roh.extend(erg["treffer"])
+            protokoll.extend(erg["protokoll"])
+            probleme.extend(erg["probleme"])
+            ausgefallen |= erg["ausgefallen"]
+            fehlen = [l for l in finder_laender if l in erg["ausgefallen"]]
+            if fehlen:
+                # Nie still überspringen: Artur bekommt eine Nachricht.
+                titel, text = text_finder_gesperrt(fehlen, erg["probleme"], f"{heute:%d.%m.%Y}")
+                for zeile in melde(titel, text, auftrag):
+                    protokoll.append(("Benachrichtigung", zeile))
 
     fahrzeuge = [f for f in roh if passt_zum_suchauftrag(f, auftrag, heute)]
     for f in fahrzeuge:
