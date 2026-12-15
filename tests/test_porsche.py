@@ -108,3 +108,19 @@ def test_hilfsfunktionen():
     assert mwst_status("inkl. MwSt. (ausweisbar)", "preowned") == "ausweisbar"
     assert mwst_status("inkl. MwSt.", "preowned") == "unbekannt"
     assert mwst_status("inkl. NoVA und inkl. MwSt", "new") == "ausweisbar"
+
+
+def test_nl_nur_gebraucht_keine_neuwagen():
+    from autosuche.suche.porsche import suche
+    neu = json.loads(json.dumps(DE_GEBRAUCHT))
+    neu.update(id="NEU001", listingUrlSlug="porsche-911-NEU001")
+    neu["meta"].update(condition="new", firstRegistration="$undefined")
+    tz = json.loads(json.dumps(DE_GEBRAUCHT))   # Tageszulassung: condition new, aber mit EZ
+    tz.update(id="TZ0001", listingUrlSlug="porsche-911-TZ0001")
+    tz["meta"]["condition"] = "new"
+    html = html_wie_finder([neu, tz, DE_GEBRAUCHT], total_pages=1)
+    auftrag = {"modelle": ["911"], "nur_gebraucht_laender": ["NL"]}
+    nl = {f.id.split("-")[-1] for f in suche("NL", auftrag, hole_seite=lambda url: html)}
+    de = {f.id.split("-")[-1] for f in suche("DE", auftrag, hole_seite=lambda url: html)}
+    assert "NEU001" not in nl and {"TZ0001", "ABC123"} <= nl
+    assert "NEU001" in de
