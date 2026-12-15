@@ -21,6 +21,10 @@ top_anzahl: 25
 # Nicht mehr dabei: AT, BE, FR, ES, PT, HU, HR, RO, BG.
 laender: [SE, FI, DK, NL, LU, IT, SI, SK, CZ, PL, LT, LV, EE, DE]
 
+# In diesen Ländern nur Gebrauchte (inkl. Tageszulassungen/Vorführwagen), keine Neuwagen
+# (festgelegt von Artur am 09.12.2026).
+nur_gebraucht_laender: [NL]
+
 # Browser-Helfer: Sperrt der Porsche Finder die direkte Abfrage, öffnet das Programm die Seiten
 # in einem echten Browser (Chrome bzw. Edge auf dem PC), langsam und nur lesend.
 # Sperren und Prüfseiten werden nie umgangen. Zum Abschalten auf false setzen.
@@ -30,7 +34,7 @@ finder_browser_helfer: true
 # und – wenn der Brevo-Schlüssel hinterlegt ist – eine Warn-E-Mail an "empfaenger".
 warnung_per_email: true
 
-# Automatischer Tageslauf (6:00 Uhr Wiener Zeit) startet ab diesem Datum.
+# Automatischer Lauf (dienstags 6:00 Uhr Wiener Zeit) startet ab diesem Datum.
 start_datum: "2026-12-04"
 
 # E-Mail-Versand vorerst aus. Die Excel-Datei liegt im Ordner "berichte" auf GitHub.
