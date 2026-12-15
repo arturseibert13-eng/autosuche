@@ -250,6 +250,8 @@ def suche(land: str, auftrag: dict, hole_seite=None) -> list[Fahrzeug]:
             time.sleep(PAUSE_SEKUNDEN)
             return html
     ergebnis: dict[str, Fahrzeug] = {}
+    # Länder, in denen nur Gebrauchte (inkl. Tageszulassungen) erfasst werden, keine Neuwagen
+    nur_gebraucht = land in (auftrag.get("nur_gebraucht_laender") or [])
 
     for modell in auftrag["modelle"]:
         modell = str(modell)
@@ -264,7 +266,7 @@ def suche(land: str, auftrag: dict, hole_seite=None) -> list[Fahrzeug]:
                 items, seiten = items_und_seiten(html)
                 for it in items:
                     f = fahrzeug_aus_item(it, land, markt, modell)
-                    if f:
+                    if f and not (nur_gebraucht and f.zustand == "Neuwagen"):
                         ergebnis[f.id] = f
                 seite += 1
     return list(ergebnis.values())
